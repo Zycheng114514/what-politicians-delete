@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What Do Politicians Delete?</title>
-<meta name="description" content="Which X posts U.S. members of Congress and congressional candidates deleted from 2023 to 2026, and whether a model could help an archive save them.">
+<meta name="description" content="What U.S. members of Congress and congressional candidates removed from public view on X from 2023 to 2026, and whether a watchdog could predict it.">
 <meta property="og:title" content="What Do Politicians Delete?">
-<meta property="og:description" content="Which X posts U.S. members of Congress and congressional candidates deleted from 2023 to 2026, and whether a model could help an archive save them.">
+<meta property="og:description" content="What U.S. members of Congress and congressional candidates removed from public view on X from 2023 to 2026, and whether a watchdog could predict it.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -25,10 +25,10 @@
 
 <main class="wrap">
   <section>
-    <p>Politwoops, which saved politicians' deleted tweets, stopped tracking them in 2023 (Willis, 2023). Groups that
-      want to keep these posts now have to decide for themselves what to save. This site looks at which X posts members
-      of Congress and congressional candidates delete, and whether a model could tell an archive which posts to save
-      first.</p>
+    <p>Deleting a post is one way politicians control what the public can see of them (Meeks, 2018). Politwoops used
+      to save politicians' deleted tweets, but it stopped tracking them in 2023 (Willis, 2023). This site asks what
+      members of Congress and congressional candidates remove from public view on X, and whether a watchdog could
+      tell in advance which posts they will remove.</p>
     <p>I collected <span data-fill="posts"></span> original posts from <span data-fill="accounts"></span> accounts,
       published from September 2023 to October 2026. When I checked them in October 2026,
       <span data-fill="deleted"></span> had been deleted by their authors.</p>
@@ -48,7 +48,7 @@
           find.</span>
       </a>
       <a class="part" href="compare.html">
-        <strong>3. Which kinds of posts are deleted more often?</strong>
+        <strong>3. What kinds of posts do politicians remove?</strong>
         <span>Switch between three ways of comparing deleted and kept posts and see which results hold up.</span>
       </a>
     </div>
@@ -78,21 +78,23 @@
   </section>
 
   <section id="archive" aria-labelledby="archive-title">
-    <h2 id="archive-title">What this means for an archive</h2>
-    <p>Saving full copies of candidates' accounts would have kept <span data-fill="wipeShare"></span>% of the deleted
-      posts. Every account that deleted more than half of its posts belonged to a candidate, and none belonged to a
-      sitting member.</p>
-    <p>For posts deleted one at a time, a model can help an archive decide what to check first. Checking the 5% of
-      posts the model rates riskiest finds <span data-fill="top5"></span>% of these deletions, about
-      <span data-fill="top5Times"></span> times as many as random checks. The model cannot say which posts are safe to
-      skip. Within one politician's posts from the same month, it ranks the deleted post higher only
-      <span data-fill="pairText"></span>% of the time.</p>
-    <p>The kind of post matters less than it first seems. With all posts pooled, voting and election posts look much
-      more likely to be deleted, but that difference goes away when deleted posts are compared with posts by the same
-      politician in the same month. What remains is smaller. Town hall and event notices are
-      <span data-fill="townHalls"></span> times as common among deleted posts as among kept posts, and holiday and
-      policy posts are less common. Some of these deletions may be routine, such as an event notice removed after the
-      event. The data does not show why a post was deleted.</p>
+    <h2 id="archive-title">What politicians remove</h2>
+    <p>Most of what disappears is removed in bulk. <span data-fill="wipeShare"></span>% of deleted posts went when an
+      account deleted more than half of its posts. Almost all of these accounts belong to 2024 candidates who are not in
+      Congress and are not running in 2026 (<span data-fill="cand2024Wiped"></span> of
+      <span data-fill="cand2024Accounts"></span> such accounts did this). No sitting member did.</p>
+    <p>Posts deleted one at a time do not lean toward contested issues. Compared with other posts by the same
+      politician in the same month, posts on abortion and the courts, Israel and Gaza, Trump and Biden, or
+      investigations are deleted about as often as other posts. Town hall and event notices
+      (<span data-fill="townHalls"></span> times as common), casual remarks and endorsements are more common among
+      deleted posts, and posts on prices, veterans and holidays less common. At the level of topics, the data does not
+      show politicians removing their positions on contested issues. Some removals may be routine, such as an event
+      notice taken down after the event, and the data does not show why a post was deleted.</p>
+    <p>For a watchdog, saving full copies of candidates' accounts would have kept
+      <span data-fill="wipeShare"></span>% of the deleted posts. Single deletions are hard to see coming. Checking the
+      5% of posts the model rates riskiest finds <span data-fill="top5"></span>% of them, about
+      <span data-fill="top5Times"></span> times as many as random checks, and within one politician's posts from the
+      same month the model picks the deleted post only <span data-fill="pairText"></span>% of the time.</p>
   </section>
 
   <section id="methods" aria-labelledby="methods-title">

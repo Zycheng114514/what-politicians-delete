@@ -475,8 +475,10 @@ function compareCaption(view) {
   const s = compareRows("stm");
   return `The topic model uses the same matched sample but splits posts into ${STM_DATA.k} topics. Town halls and ` +
     `live events have the highest value, ${interval(find(s, "Town halls and live events"))}, followed by casual ` +
-    `remarks and endorsements. Voting is ${interval(find(s, "Voting and elections"))}. Holiday greetings, prices ` +
-    `and veterans posts are less common among deleted posts. ${STM_DATA.k - s.length} of the ${STM_DATA.k} topics ` +
+    `remarks and endorsements. Voting is ${interval(find(s, "Voting and elections"))}. Contested issues show no ` +
+    `clear difference: abortion and the courts ${interval(find(s, "Rights, abortion and the courts"))}, Israel, ` +
+    `Gaza and Ukraine ${interval(find(s, "Israel, Gaza and Ukraine"))}. Holiday greetings, prices and veterans ` +
+    `posts are less common among deleted posts. ${STM_DATA.k - s.length} of the ${STM_DATA.k} topics ` +
     `are not shown because they mix unrelated posts or come from a single campaign.`;
 }
 
