@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Do Politicians Delete?</title>
+<meta name="description" content="Which X posts do U.S. members of Congress and candidates delete, and could an archive see it coming? An interactive look at 1.07 million posts.">
+<meta property="og:title" content="What Do Politicians Delete?">
+<meta property="og:description" content="Which X posts do U.S. members of Congress and candidates delete, and could an archive see it coming? An interactive look at 1.07 million posts.">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Numbers in <span data-fill="..."> come from data/site_data.js and data/stm_topics.js (see assets/app.js). -->
+<header class="wrap">
+  <p class="eyebrow">Deleted X posts by U.S. members of Congress and congressional candidates, 2023 to 2026</p>
+  <h1>What do politicians delete?</h1>
+  <p class="lede">Politwoops, the archive that saved politicians' deleted tweets, stopped working in 2023
+    (Willis, 2023). I gathered
+    <span data-fill="posts"></span> original X posts that <span data-fill="accounts"></span> accounts of members of
+    Congress and congressional candidates published from September 2023 to October 2026, then checked in October 2026
+    whether each one was still online. <span data-fill="deleted"></span> had been deleted by their authors. Which ones,
+    and could an archive see it coming?</p>
+  <nav class="findings" aria-label="Main findings">
+    <a class="finding" href="#accounts">
+      <span class="value"><span data-fill="wipeShare"></span>%</span>
+      <span class="label">of deleted posts came from <span data-fill="wipeAccounts"></span> accounts that emptied out</span>
+    </a>
+    <a class="finding" href="#archivist">
+      <span class="value"><span data-fill="top5"></span>%</span>
+      <span class="label">of one-off deletions found by checking the model's riskiest 5% of posts</span>
+    </a>
+    <a class="finding" href="#compare">
+      <span class="value"><span data-fill="townHalls"></span>×</span>
+      <span class="label">as common among deleted posts: town hall and event notices</span>
+    </a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="accounts" aria-labelledby="accounts-title">
+    <h2 id="accounts-title">1. Most deletions are whole accounts emptying out</h2>
+    <p><span data-fill="wipeAccounts"></span> accounts deleted more than half of the posts they had published. Those
+      clean-ups make up <span data-fill="wipeShare"></span>% of all deleted posts. Almost all of these accounts belonged
+      to 2024 candidates who are not in Congress and not running in 2026: <span data-fill="cand2024Wiped"></span> of
+      their <span data-fill="cand2024Accounts"></span> accounts emptied out. None of the
+      <span data-fill="sittingAccounts"></span> accounts of sitting members did.</p>
+    <div class="panel">
+      <h3 class="panel-title">Deleted posts by kind of deletion</h3>
+      <div class="segbar" id="kinds-bar" role="img" aria-label="Deleted posts by kind of deletion"></div>
+      <ul class="legend" id="kinds-legend"></ul>
+    </div>
+    <div class="panel">
+      <h3 class="panel-title">Accounts that deleted more than half of their posts</h3>
+      <p class="note">Accounts with at least 20 posts, by the politician's role in October 2026.</p>
+      <div class="bars" id="wipe-bars"></div>
+    </div>
+    <p>Another <span data-fill="correctionShare"></span>% of deleted posts are corrections: a post deleted and posted
+      again with small edits within a day. That leaves <span data-fill="selectivePosts"></span> posts deleted one at a
+      time, <span data-fill="selectivePct"></span>% of all posts. An archive has to find those among everything else,
+      and they are the subject of the rest of this page.</p>
+  </section>
+
+  <section id="quiz" aria-labelledby="quiz-title">
+    <h2 id="quiz-title">2. Spot the deleted post</h2>
+    <p>Each pair was posted by one politician in the same month. One post was later deleted and the other is still
+      online. Pick the one you think was deleted, then see what the model picked.</p>
+    <div class="panel" id="quiz-panel">
+      <div class="quiz-top">
+        <span id="quiz-progress"></span>
+        <ol class="quiz-steps" id="quiz-steps" aria-label="Your answers so far"></ol>
+        <span class="score">You <strong id="score-you">0</strong> · Model <strong id="score-model">0</strong></span>
+      </div>
+      <div id="quiz-play">
+        <div class="pair">
+          <button class="post" id="post-a"><span class="who">Post A</span><span class="text"></span><span class="extra"></span></button>
+          <button class="post" id="post-b"><span class="who">Post B</span><span class="text"></span><span class="extra"></span></button>
+        </div>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <button class="btn" id="quiz-next" hidden>Next pair</button>
+      </div>
+      <div class="quiz-end" id="quiz-end" hidden>
+        <div class="vs">
+          <div><div class="big" id="end-you"></div><div class="note">You</div></div>
+          <div><div class="big" id="end-model"></div><div class="note">Model</div></div>
+        </div>
+        <p>Ten pairs is a small test. Across <span data-fill="pairN"></span> deleted posts from accounts the model never
+          saw, it rates the deleted post above a kept post by the same politician in the same month
+          <span data-fill="pairText"></span>% of the time. A coin flip gets 50%. Without the words, using only links,
+          media and length, it gets <span data-fill="pairMeta"></span>%. Within one politician's feed, a deleted post
+          usually looks like any other post.</p>
+        <button class="btn ghost" id="quiz-restart">Play again</button>
+      </div>
+    </div>
+    <p class="note">Publishing deleted posts word for word raises ethical problems (Meeks, 2018), so the posts are
+      paraphrased, with names, places and hashtags removed. The pairs come from accounts the model never saw in
+      training, taken in random order.</p>
+  </section>
+
+  <section id="archivist" aria-labelledby="archivist-title">
+    <h2 id="archivist-title">3. Be the archivist</h2>
+    <p>An archive cannot check every post as soon as it goes up. Say yours can check and save only a share of posts.
+      The model checks the riskiest posts first; random checks pick posts at random. Both are tested on
+      <span data-fill="testAccounts"></span> accounts the model never saw: <span data-fill="testPosts"></span> posts,
+      <span data-fill="testDeleted"></span> of them later deleted one at a time.</p>
+    <div class="panel">
+      <h3 class="panel-title">Share of one-off deletions found, by share of posts checked</h3>
+      <div class="control">
+        <label for="review-share">Share of posts your archive can check</label>
+        <input type="range" id="review-share" min="0.5" max="50" step="0.5" value="5">
+        <output id="review-out" for="review-share">5%</output>
+      </div>
+      <p class="note" id="review-day"></p>
+      <div class="readout" id="readout"></div>
+      <div class="chart" id="gains-chart"></div>
+      <details>
+        <summary>Show the numbers</summary>
+        <table id="gains-table"></table>
+      </details>
+    </div>
+    <p>At 5%, the model finds <span data-fill="top5"></span>% of deletions, about <span data-fill="top5Times"></span>
+      times what random checks find. It still misses most of them, and the words of the post add little: without them
+      the model finds <span data-fill="top5Meta"></span>%. Most deleted posts look like ordinary posts.</p>
+  </section>
+
+  <section id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">4. What gets deleted depends on the comparison</h2>
+    <p>Each dot shows how common a kind of post is among deleted posts compared with kept posts. At 1 there is no
+      difference. Right of 1, the kind is more common among deleted posts. The line around each dot is a 95% interval
+      from resampling accounts.</p>
+    <div class="toggle" role="group" aria-label="Comparison">
+      <button data-view="pooled" aria-pressed="true">All posts</button>
+      <button data-view="within" aria-pressed="false">Same politician, same month</button>
+      <button data-view="stm" aria-pressed="false">Topic model</button>
+    </div>
+    <p class="caption" id="compare-caption" aria-live="polite"></p>
+    <div class="panel">
+      <h3 class="panel-title" id="compare-chart-title"></h3>
+      <ul class="legend" id="compare-legend"></ul>
+      <div class="chart" id="compare-chart"></div>
+      <details>
+        <summary>Show the numbers</summary>
+        <table id="compare-table"></table>
+      </details>
+    </div>
+  </section>
+
+  <section id="advice" aria-labelledby="advice-title">
+    <h2 id="advice-title">What this means for an archive</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Keep whole candidate accounts</h3>
+        <p>Most deleted posts disappeared when an account emptied out, and every one of those accounts belonged to a
+          candidate, not a sitting member. Keeping full copies of candidates' accounts as they post would have saved
+          the <span data-fill="wipeShare"></span>% of deleted posts lost this way.</p>
+      </div>
+      <div class="card">
+        <h3>Use a model to rank, not to decide</h3>
+        <p>Checking the model's riskiest 5% of posts finds about <span data-fill="top5Times"></span> times as many
+          one-off deletions as random checks. Within one politician's feed it picks the deleted post only
+          <span data-fill="pairText"></span>% of the time, so it cannot tell an archive what to skip.</p>
+      </div>
+      <div class="card">
+        <h3>Do not read every deletion as a cover-up</h3>
+        <p>Deleted posts lean toward event notices, casual remarks and endorsements, and away from policy, prices,
+          veterans and holiday posts. Some deletions are likely routine clean-up, like an event notice taken down
+          after the event. This data shows what was deleted, not why.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How I did it</h2>
+    <h3>Data</h3>
+    <p><span data-fill="posts"></span> original posts (no reposts, replies or quotes) from
+      <span data-fill="accounts"></span> X accounts, September 2023 to October 2026, collected by Junkipedia
+      (Algorithmic Transparency Institute, 2026). Sitting members and 2026 candidates come from its US Congress 2026
+      list, 2024 candidates from the Candidata 2024 list (National Conference on Citizenship, 2024). From October 15
+      to 21, 2026, I checked every post on X: <span data-fill="deleted"></span> had been deleted by their authors.
+      Posts lost because a whole account was suspended or deactivated are left out.</p>
+    <h3>Turning posts into numbers (TF-IDF)</h3>
+    <p>Each post becomes a list of word weights. A word counts more when it is frequent in the post and rare across
+      all posts, so "rsvp" says more about a post than "today".</p>
+    <h3>Grouping posts (K-means)</h3>
+    <p>Truncated SVD, a version of PCA for word weights, first shrinks each post to 100 numbers. K-means then puts
+      posts with similar numbers into groups. It does not know which posts were deleted. Posts do not fall into sharp
+      groups: for 4 to 20 groups the silhouette score, which is near 1 when groups are clearly apart and near 0 when
+      they overlap, stayed below 0.05, and the elbow plot had no clear bend. I kept 10 groups that could be read, and
+      named each one after reading 20 of its posts.</p>
+    <h3>Predicting deletion (logistic regression)</h3>
+    <p>The model estimates each post's chance of being deleted from its words, whether it has a link or media, its
+      length, and the author's party, office, followers and election cycle. I trained it on 75% of accounts and tested
+      it on the other 25%, so every test post comes from a politician the model never saw.</p>
+    <h3>Topics (structural topic model)</h3>
+    <p>K-means puts each post in exactly one group. A topic model such as LDA instead treats each post as a mix of
+      topics. The structural topic model extends LDA: topic shares can also depend on whether a post was deleted, the
+      author's party and the election cycle (Roberts et al., 2019). I fit <span data-fill="stmK"></span> topics on the
+      matched sample below, the number that best predicted held-out posts among 10 to 60 topics on a similar sample,
+      and named each topic from its top words and example posts.</p>
+    <h3>Comparing like with like</h3>
+    <p>Politicians differ a lot in how much they delete, so comparing all deleted posts with all kept posts mixes up
+      who posted with what was posted. The matched sample pairs each deleted post with up to five kept posts by the
+      same politician in the same month: <span data-fill="matchedDeleted"></span> deleted and
+      <span data-fill="matchedKept"></span> kept posts from <span data-fill="matchedAccounts"></span> accounts.</p>
+    <h3>Checking the results</h3>
+    <p>Every prediction number comes from accounts the model never saw. A random forest found fewer deletions in the
+      riskiest 5% of posts (18%, against <span data-fill="top5"></span>%), so the site uses the logistic regression.
+      The 95% intervals come from resampling whole accounts 1,000 times, so a gap that rests on a few accounts gets a
+      wide interval. K-means and the topic model group posts in different ways, and within the same politician and
+      month both find event notices more common among deleted posts and holiday posts less common.</p>
+    <h3>Limits</h3>
+    <p>X tells us that a post was deleted, not why. Deletion dates are unknown, so a post from 2023 had more time to be
+      deleted than one from 2026. Posts from the 2024 candidate list were collected only through December 2024. The
+      intervals for the topic model do not include the model's own uncertainty about each post's topics.</p>
+  </section>
+
+  <section id="references" aria-labelledby="references-title">
+    <h2 id="references-title">References</h2>
+    <div class="refs">
+      <p>Algorithmic Transparency Institute. (2026). <i>Junkipedia</i> [Data set]. National Conference on Citizenship.
+        Retrieved October 14, 2026, from <a href="https://www.junkipedia.org">https://www.junkipedia.org</a></p>
+      <p>Meeks, L. (2018). Tweeted, deleted: Theoretical, methodological, and ethical considerations for examining
+        politicians' deleted tweets. <i>Information, Communication &amp; Society, 21</i>(1), 1–13.
+        <a href="https://doi.org/10.1080/1369118X.2016.1257041">https://doi.org/10.1080/1369118X.2016.1257041</a></p>
+      <p>National Conference on Citizenship. (2024). <i>Candidata 2024</i> [Data set].
+        <a href="https://www.candidata24.org">https://www.candidata24.org</a></p>
+      <p>Roberts, M. E., Stewart, B. M., &amp; Tingley, D. (2019). stm: An R package for structural topic models.
+        <i>Journal of Statistical Software, 91</i>(2), 1–40.
+        <a href="https://doi.org/10.18637/jss.v091.i02">https://doi.org/10.18637/jss.v091.i02</a></p>
+      <p>Willis, D. (2023, February 24). Why can't Politwoops track politicians' deleted tweets anymore?
+        <i>ProPublica</i>. <a href="https://www.propublica.org/article/politwoops-deleted-tweets-twitter-politicians-musk">https://www.propublica.org/article/politwoops-deleted-tweets-twitter-politicians-musk</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Made by Zhiyang (Chris) Cheng for PPOL 5205 Data Science III, Georgetown University, fall 2026.</p>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="data/site_data.js"></script>
+<script src="data/stm_topics.js"></script>
+<script src="data/quiz.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

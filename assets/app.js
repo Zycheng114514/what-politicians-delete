@@ -1,0 +1,553 @@
+// Concept Showcase: fills the numbers in the text and draws the interactive parts.
+// Data: SITE_DATA (code/06_showcase_data.py), STM_DATA (code/07_stm_topics.R), QUIZ (data/quiz.js).
+
+const comma = d3.format(",");
+const tooltip = document.getElementById("tooltip");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const colors = { model: "var(--s1)", meta: "var(--s2)", random: "var(--neutral)",
+                 more: "var(--more)", less: "var(--less)", same: "var(--neutral)" };
+
+// ---------- numbers used in the text: every <span data-fill="name"> gets facts[name] ----------
+
+const kinds = Object.fromEntries(SITE_DATA.kinds.map(k => [k.kind, k]));
+const groups = Object.fromEntries(SITE_DATA.wipe_groups.map(g => [g.group, g]));
+const gains = SITE_DATA.gains;
+const at5 = gains.reviewed.indexOf(5);
+const topic = name => STM_DATA.topics.find(t => t.name === name);
+
+const facts = {
+  posts: comma(SITE_DATA.summary.posts),
+  accounts: comma(SITE_DATA.summary.accounts),
+  deleted: comma(SITE_DATA.summary.deleted),
+  wipeAccounts: comma(kinds["Account wipe"].accounts),
+  wipeShare: Math.round(kinds["Account wipe"].share_of_deleted),
+  correctionShare: Math.round(kinds["Correction"].share_of_deleted),
+  selectivePosts: comma(kinds["Selective deletion"].deleted_posts),
+  selectivePct: (100 * kinds["Selective deletion"].deleted_posts / SITE_DATA.summary.posts).toFixed(1),
+  cand2024Wiped: comma(groups.cand2024.wiped),
+  cand2024Accounts: comma(groups.cand2024.accounts),
+  sittingAccounts: comma(groups.sitting.accounts),
+  top5: Math.round(gains.score_text[at5]),
+  top5Times: Math.round(gains.score_text[at5] / 5),
+  top5Meta: Math.round(gains.score_meta[at5]),
+  testAccounts: comma(gains.test_accounts),
+  testPosts: comma(gains.test_posts),
+  testDeleted: comma(gains.test_deleted),
+  pairN: comma(SITE_DATA.pairs.deleted_posts),
+  pairText: Math.round(SITE_DATA.pairs.score_text),
+  pairMeta: Math.round(SITE_DATA.pairs.score_meta),
+  townHalls: topic("Town halls and live events").ratio.toFixed(2),
+  stmK: STM_DATA.k,
+  matchedDeleted: comma(SITE_DATA.matched.deleted),
+  matchedKept: comma(SITE_DATA.matched.kept),
+  matchedAccounts: comma(SITE_DATA.matched.accounts),
+};
+for (const span of document.querySelectorAll("[data-fill]")) span.textContent = facts[span.dataset.fill];
+
+// ---------- shared helpers ----------
+
+// lines: [{text, strong, muted, key}], key = color of a short line drawn before the text
+function showTooltip(event, lines) {
+  tooltip.replaceChildren();
+  for (const line of lines) {
+    const row = document.createElement("div");
+    row.className = "row";
+    if (line.key) {
+      const key = document.createElement("span");
+      key.className = "linekey";
+      key.style.background = line.key;
+      row.append(key);
+    }
+    const text = document.createElement(line.strong ? "strong" : "span");
+    text.textContent = line.text;
+    if (line.muted) text.className = "muted";
+    row.append(text);
+    tooltip.append(row);
+  }
+  tooltip.hidden = false;
+  // keyboard focus has no pointer position, so place the tooltip above the focused element
+  const box = event.clientX === undefined || event.type === "focus" ? event.target.getBoundingClientRect() : null;
+  const x = box ? box.left + box.width / 2 : event.clientX;
+  const y = box ? box.top : event.clientY;
+  tooltip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - tooltip.offsetWidth - 8)) + "px";
+  tooltip.style.top = (y - tooltip.offsetHeight - 14 < 8 ? y + 14 : y - tooltip.offsetHeight - 14) + "px";
+}
+
+function hideTooltip() {
+  tooltip.hidden = true;
+}
+
+function hoverTip(element, lines) {
+  element.addEventListener("pointermove", e => showTooltip(e, lines));
+  element.addEventListener("focus", e => showTooltip(e, lines));
+  element.addEventListener("pointerleave", hideTooltip);
+  element.addEventListener("blur", hideTooltip);
+}
+
+function legend(id, items, keyClass) {
+  const list = document.getElementById(id);
+  list.replaceChildren();
+  for (const [color, label] of items) {
+    const item = document.createElement("li");
+    const key = document.createElement("span");
+    key.className = keyClass;
+    key.style.background = color;
+    item.append(key, label);
+    list.append(item);
+  }
+}
+
+function fillTable(id, header, rows) {
+  const table = document.getElementById(id);
+  table.replaceChildren();
+  const head = table.insertRow();
+  header.forEach((h, i) => {
+    const th = document.createElement("th");
+    th.textContent = h;
+    if (i > 0) th.className = "num";
+    head.append(th);
+  });
+  for (const row of rows) {
+    const tr = table.insertRow();
+    row.forEach((value, i) => {
+      const td = tr.insertCell();
+      td.textContent = value;
+      if (i > 0) td.className = "num";
+    });
+  }
+}
+
+const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.toFixed(2)})`;
+
+// ---------- part 1: kinds of deletion and who empties an account ----------
+
+function drawKinds() {
+  const names = { "Account wipe": "Account wipes", "Selective deletion": "Deleted one at a time",
+                  "Correction": "Corrections" };
+  const bar = document.getElementById("kinds-bar");
+  SITE_DATA.kinds.forEach((k, i) => {
+    const part = document.createElement("div");
+    part.className = `segment fill-${i + 1}`;
+    part.style.flex = `${k.deleted_posts} 1 0`;
+    part.tabIndex = 0;
+    part.setAttribute("aria-label",
+      `${names[k.kind]}: ${comma(k.deleted_posts)} posts, ${k.share_of_deleted}% of deleted posts, ${comma(k.accounts)} accounts`);
+    const label = document.createElement("span");
+    label.textContent = `${Math.round(k.share_of_deleted)}%`;
+    part.append(label);
+    hoverTip(part, [{ text: `${comma(k.deleted_posts)} posts (${k.share_of_deleted}%)`, strong: true },
+                    { text: `${names[k.kind]}, ${comma(k.accounts)} accounts`, muted: true }]);
+    bar.append(part);
+  });
+  legend("kinds-legend", SITE_DATA.kinds.map((k, i) => [`var(--s${i + 1})`, names[k.kind]]), "swatch");
+  fitKindLabels();
+}
+
+// a label that does not fit inside its segment is hidden; the tooltip and legend still carry it
+function fitKindLabels() {
+  for (const part of document.querySelectorAll(".segment")) {
+    const label = part.querySelector("span");
+    label.style.visibility = "visible";
+    if (label.offsetWidth + 16 > part.clientWidth) label.style.visibility = "hidden";
+  }
+}
+
+function drawWipeGroups() {
+  const host = document.getElementById("wipe-bars");
+  const largest = d3.max(SITE_DATA.wipe_groups, d => d.share);
+  for (const d of SITE_DATA.wipe_groups) {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.tabIndex = 0;
+    row.innerHTML = '<span class="bar-label"></span>' +
+                    '<span class="bar-track"><span class="bar"></span><span class="bar-value"></span>' +
+                    '<span class="bar-count"></span></span>';
+    row.querySelector(".bar-label").textContent = d.name;
+    row.querySelector(".bar").style.width = `${70 * d.share / largest}%`;   // room left for the value
+    row.querySelector(".bar-value").textContent = `${d.share.toFixed(1)}%`;
+    row.querySelector(".bar-count").textContent = `${comma(d.wiped)} of ${comma(d.accounts)}`;
+    row.setAttribute("aria-label", `${d.name}: ${d.share}%, ${d.wiped} of ${comma(d.accounts)} accounts`);
+    hoverTip(row, [{ text: `${d.share.toFixed(1)}% emptied out`, strong: true },
+                   { text: `${comma(d.wiped)} of ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
+    host.append(row);
+  }
+}
+
+// ---------- part 2: quiz ----------
+
+function setupQuiz() {
+  let i = 0, you = 0, model = 0;
+  const cards = { a: document.getElementById("post-a"), b: document.getElementById("post-b") };
+  const verdict = document.getElementById("verdict");
+  const next = document.getElementById("quiz-next");
+
+  // one box per pair: ✓ or ✕ for the visitor's answers so far, outline on the current pair
+  const steps = document.getElementById("quiz-steps");
+  function drawSteps(results) {
+    steps.replaceChildren();
+    QUIZ.forEach((_, k) => {
+      const box = document.createElement("li");
+      const done = k < results.length;
+      box.className = done ? (results[k] ? "step right" : "step wrong") : (k === i ? "step current" : "step");
+      box.textContent = done ? (results[k] ? "✓" : "✕") : "";
+      box.setAttribute("aria-label", done ? `Pair ${k + 1}: ${results[k] ? "right" : "wrong"}` : `Pair ${k + 1}`);
+      steps.append(box);
+    });
+  }
+  let results = [];
+
+  function render() {
+    const pair = QUIZ[i];
+    document.getElementById("quiz-progress").textContent = `Pair ${i + 1} of ${QUIZ.length}`;
+    drawSteps(results);
+    for (const side of ["a", "b"]) {
+      const card = cards[side];
+      card.disabled = false;
+      card.className = "post";
+      card.querySelector(".text").textContent = pair[side];
+      card.querySelector(".extra").replaceChildren();
+    }
+    verdict.textContent = "";
+    next.hidden = true;
+  }
+
+  function choose(side) {
+    const pair = QUIZ[i];
+    const modelSide = pair.riskA > pair.riskB ? "a" : "b";
+    const youRight = side === pair.deleted;
+    const modelRight = modelSide === pair.deleted;
+    you += youRight;
+    model += modelRight;
+    results.push(youRight);
+    drawSteps(results);
+
+    for (const s of ["a", "b"]) {
+      const card = cards[s];
+      const risk = s === "a" ? pair.riskA : pair.riskB;
+      card.disabled = true;
+      card.classList.add(s === pair.deleted ? "is-deleted" : "is-kept");
+      const extra = card.querySelector(".extra");
+      extra.innerHTML = '<span class="badge"></span> <span class="badge pick"></span>' +
+                        '<div class="risk"></div><div class="meter"><span></span></div>';
+      const badge = extra.querySelector(".badge");
+      badge.classList.add(s === pair.deleted ? "deleted" : "kept");
+      badge.textContent = s === pair.deleted ? "✕ Deleted" : "Still online";
+      extra.querySelector(".pick").textContent = [s === side ? "your pick" : "", s === modelSide ? "model's pick" : ""]
+        .filter(Boolean).join(", ");
+      extra.querySelector(".risk").textContent = `Model risk: higher than ${risk}% of posts`;
+      extra.querySelector(".meter span").style.width = `${risk}%`;
+    }
+
+    verdict.replaceChildren();
+    const mark = document.createElement("span");
+    mark.className = youRight ? "right" : "wrong";
+    mark.textContent = youRight ? "✓ Right. " : "✕ Not this one. ";
+    verdict.append(mark, modelRight ? "The model also rated the deleted post riskier." :
+                                      "The model rated the other post riskier.");
+    document.getElementById("score-you").textContent = you;
+    document.getElementById("score-model").textContent = model;
+    next.textContent = i + 1 < QUIZ.length ? "Next pair" : "See results";
+    next.hidden = false;
+    next.focus();
+  }
+
+  function finish() {
+    document.getElementById("quiz-play").hidden = true;
+    document.getElementById("quiz-end").hidden = false;
+    document.getElementById("end-you").textContent = `${you}/${QUIZ.length}`;
+    document.getElementById("end-model").textContent = `${model}/${QUIZ.length}`;
+  }
+
+  for (const side of ["a", "b"]) cards[side].addEventListener("click", () => choose(side));
+  next.addEventListener("click", () => {
+    i += 1;
+    if (i < QUIZ.length) render(); else finish();
+  });
+  document.getElementById("quiz-restart").addEventListener("click", () => {
+    i = 0; you = 0; model = 0; results = [];
+    document.getElementById("score-you").textContent = 0;
+    document.getElementById("score-model").textContent = 0;
+    document.getElementById("quiz-end").hidden = true;
+    document.getElementById("quiz-play").hidden = false;
+    render();
+  });
+  render();
+}
+
+// ---------- part 3: review-capacity slider ----------
+
+const MAX_REVIEW = 50;   // the slider and the chart stop at half of all posts
+const gainSeries = [
+  { key: "score_text", name: "Model with the post's words", color: colors.model },
+  { key: "score_meta", name: "Model without the words", color: colors.meta },
+  { key: "random", name: "Random checks", color: colors.random },
+];
+let gainsChart = null;
+
+function found(key, i) {
+  return key === "random" ? gains.reviewed[i] : gains[key][i];
+}
+
+function setupArchivist() {
+  fillTable("gains-table", ["Posts checked", ...gainSeries.map(s => s.name)],
+    [1, 2, 5, 10, 20, 30, 50].map(share => {
+      const i = gains.reviewed.indexOf(share);
+      return [`${share}%`, ...gainSeries.map(s => `${found(s.key, i).toFixed(1)}%`)];
+    }));
+  const slider = document.getElementById("review-share");
+  slider.addEventListener("input", () => updateArchivist(+slider.value));
+  drawGains();
+  updateArchivist(+slider.value);
+}
+
+function updateArchivist(share) {
+  const i = gains.reviewed.indexOf(share);
+  document.getElementById("review-out").textContent = `${share}%`;
+  document.getElementById("review-day").textContent =
+    `Across the ${comma(gains.all_accounts)} accounts analyzed here (emptied accounts left out), that is about ` +
+    `${comma(Math.round(share / 100 * gains.posts_per_day))} posts a day.`;
+  const readout = document.getElementById("readout");
+  readout.replaceChildren();
+  for (const s of gainSeries) {
+    const value = found(s.key, i);
+    const tile = document.createElement("div");
+    tile.innerHTML = '<div class="label"><span class="linekey"></span><span></span></div>' +
+                     '<div class="value"></div><div class="sub"></div>';
+    tile.querySelector(".linekey").style.background = s.color;
+    tile.querySelector(".label span:last-child").textContent = s.name;
+    tile.querySelector(".value").textContent = `${value.toFixed(1)}%`;
+    tile.querySelector(".sub").textContent =
+      `${comma(Math.round(value * gains.test_deleted / 100))} of ${comma(gains.test_deleted)} deletions`;
+    readout.append(tile);
+  }
+  gainsChart.mark(i);
+}
+
+function drawGains() {
+  const host = document.getElementById("gains-chart");
+  const width = Math.max(host.clientWidth, 280);   // a hidden page reports 0
+  const height = Math.round(Math.max(240, Math.min(340, width * 0.55)));
+  const m = { top: 30, right: 16, bottom: 44, left: 44 };
+  const x = d3.scaleLinear([0, MAX_REVIEW], [m.left, width - m.right]);
+  const y = d3.scaleLinear([0, 100], [height - m.bottom, m.top]);
+  const shown = d3.range(gains.reviewed.length).filter(i => gains.reviewed[i] <= MAX_REVIEW);
+
+  const svg = d3.create("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
+    .attr("aria-label", "Share of deleted posts found by share of posts checked, for the model and for random checks");
+  svg.append("g").attr("class", "grid").selectAll("line").data([25, 50, 75, 100]).join("line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y).attr("y2", y);
+  svg.append("line").attr("class", "axis-line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0));
+  svg.append("g").selectAll("text").data([0, 25, 50, 75, 100]).join("text")
+    .attr("x", m.left - 8).attr("y", y).attr("dy", "0.32em").attr("text-anchor", "end").text(d => `${d}%`);
+  svg.append("g").selectAll("text").data(d3.range(0, MAX_REVIEW + 1, 10)).join("text")
+    .attr("x", x).attr("y", height - m.bottom + 18).attr("text-anchor", "middle").text(d => `${d}%`);
+  svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 6)
+    .attr("text-anchor", "middle").text("Share of posts checked");
+  svg.append("text").attr("x", m.left - 36).attr("y", 10).text("Share of deletions found");
+
+  for (const s of gainSeries.slice().reverse()) {
+    svg.append("path")
+      .attr("d", d3.line().x(i => x(gains.reviewed[i])).y(i => y(found(s.key, i)))(shown))
+      .style("fill", "none").style("stroke", s.color).style("stroke-width", 2)
+      .style("stroke-linejoin", "round").style("stroke-linecap", "round");
+  }
+
+  // marker for the slider value, and a crosshair that follows the pointer
+  const marker = svg.append("g");
+  marker.append("line").attr("class", "marker").attr("y1", y(0)).attr("y2", m.top);
+  // the main model's dot is drawn last so it stays on top
+  const dots = marker.selectAll("circle").data(gainSeries.slice().reverse()).join("circle").attr("r", 5)
+    .style("fill", s => s.color).style("stroke", "var(--card)").style("stroke-width", 2);
+  const hover = svg.append("line").attr("class", "marker").attr("y1", y(0)).attr("y2", m.top)
+    .style("opacity", 0.5).attr("visibility", "hidden");
+
+  function nearest(event) {
+    const share = x.invert(d3.pointer(event)[0]);
+    return d3.least(shown, i => Math.abs(gains.reviewed[i] - share));
+  }
+  svg.append("rect").attr("x", m.left).attr("y", m.top).attr("width", width - m.left - m.right)
+    .attr("height", height - m.top - m.bottom).style("fill", "transparent").style("cursor", "crosshair")
+    .on("pointermove", event => {
+      const i = nearest(event);
+      hover.attr("x1", x(gains.reviewed[i])).attr("x2", x(gains.reviewed[i])).attr("visibility", "visible");
+      showTooltip(event, [{ text: `Checking ${gains.reviewed[i]}% of posts`, muted: true },
+        ...gainSeries.map(s => ({ text: `${found(s.key, i).toFixed(1)}%  ${s.name}`, key: s.color }))]);
+    })
+    .on("pointerleave", () => { hover.attr("visibility", "hidden"); hideTooltip(); })
+    .on("click", event => {
+      const slider = document.getElementById("review-share");
+      slider.value = Math.max(+slider.min, gains.reviewed[nearest(event)]);
+      updateArchivist(+slider.value);
+    });
+
+  host.replaceChildren(svg.node());
+  gainsChart = {
+    mark(i) {
+      marker.select("line").attr("x1", x(gains.reviewed[i])).attr("x2", x(gains.reviewed[i]));
+      dots.attr("cx", x(gains.reviewed[i])).attr("cy", s => y(found(s.key, i)));
+    },
+  };
+}
+
+// ---------- part 4: what gets deleted, three comparisons ----------
+
+let compareView = "pooled";
+let compareChart = null;
+
+function compareRows(view) {
+  if (view === "stm") {
+    return STM_DATA.topics.filter(t => t.name).map(t => ({
+      key: `t${t.topic}`, name: t.name, ratio: t.ratio, low: t.low, high: t.high,
+      words: `Top words (stemmed): ${t.frex_words}`,
+      detail: `${t.share_deleted.toFixed(1)}% of deleted posts, ${t.share_kept.toFixed(1)}% of kept posts`,
+    }));
+  }
+  // the same order in both K-means views, so the dots move when the comparison changes
+  return SITE_DATA.kmeans.slice().sort((a, b) => b.ratio_pooled - a.ratio_pooled).map(c => ({
+    key: `k${c.cluster}`, name: c.name, ratio: c[`ratio_${view}`], low: c[`low_${view}`], high: c[`high_${view}`],
+    pooled: c.ratio_pooled, words: `Top words: ${c.top_words}`,
+    detail: `With all posts pooled: ${c.ratio_pooled.toFixed(2)}; ${c.deletion_rate.toFixed(2)}% of its posts deleted`,
+  }));
+}
+
+const direction = d => (d.low > 1 ? colors.more : d.high < 1 ? colors.less : colors.same);
+
+function compareCaption(view) {
+  const find = (rows, name) => rows.find(r => r.name === name);
+  const k = compareRows(view === "stm" ? "pooled" : view);
+  if (view === "pooled") {
+    const policy = ["Legislation and funding", "Health care", "Biden administration and the border"]
+      .map(n => find(k, n).ratio);
+    return `Pooling everyone's posts, voting and election posts look ${find(k, "Voting and elections").ratio.toFixed(2)} ` +
+      `times as common among deleted posts, and the three policy groups only ${d3.min(policy).toFixed(2)} to ` +
+      `${d3.max(policy).toFixed(2)} times. But this mixes politicians: a few accounts that delete a lot can create ` +
+      `these gaps on their own.`;
+  }
+  if (view === "within") {
+    return `Now each deleted post is compared with up to five kept posts by the same politician in the same month. ` +
+      `Hollow circles mark where each group was with all posts pooled. The voting gap is gone: ` +
+      `${interval(find(k, "Voting and elections"))}. The policy gaps mostly shrink toward 1. Community and district ` +
+      `events are still more common among deleted posts, ${interval(find(k, "Community and district events"))}, ` +
+      `and holidays less, ${interval(find(k, "Holidays and commemorations"))}.`;
+  }
+  const s = compareRows("stm");
+  return `The topic model splits posts more finely, on the same matched sample. Town halls and live events stand ` +
+    `out most, ${interval(find(s, "Town halls and live events"))}, followed by casual remarks and endorsements. ` +
+    `Voting is close to 1, ${interval(find(s, "Voting and elections"))}. Holiday greetings, prices and veterans ` +
+    `posts are less common among deleted posts. ${STM_DATA.k - s.length} of ${STM_DATA.k} topics are ` +
+    `not shown: they mix unrelated posts or come from a single campaign.`;
+}
+
+const compareTitles = {
+  pooled: "Deleted vs. kept posts by K-means group, all posts pooled",
+  within: "Deleted vs. kept posts by K-means group, same politician and month",
+  stm: "Deleted vs. kept posts by topic, same politician and month",
+};
+
+function setupCompare() {
+  legend("compare-legend", [[colors.more, "More common among deleted posts"],
+    [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey");
+  for (const button of document.querySelectorAll(".toggle button")) {
+    button.addEventListener("click", () => {
+      const before = compareView;
+      compareView = button.dataset.view;
+      for (const b of document.querySelectorAll(".toggle button")) {
+        b.setAttribute("aria-pressed", b === button);
+      }
+      const sameRows = before !== "stm" && compareView !== "stm";
+      if (sameRows) compareChart.update(compareRows(compareView), reduceMotion ? 0 : 750); else drawCompare();
+      updateCompareText();
+    });
+  }
+  drawCompare();
+  updateCompareText();
+}
+
+function updateCompareText() {
+  document.getElementById("compare-chart-title").textContent = compareTitles[compareView];
+  document.getElementById("compare-caption").textContent = compareCaption(compareView);
+  const rows = compareRows(compareView);
+  fillTable("compare-table", [compareView === "stm" ? "Topic" : "Group of posts", "Deleted / kept",
+    "95% interval"], rows.map(r => [r.name, r.ratio.toFixed(2), `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
+}
+
+function drawCompare() {
+  const host = document.getElementById("compare-chart");
+  const rows = compareRows(compareView);
+  const width = Math.max(host.clientWidth, 280);
+  const narrow = width < 560;   // on phones the label sits above its row
+  const rowHeight = narrow ? 42 : rows.length > 12 ? 24 : 32;
+  const m = { top: 8, right: 16, bottom: 64, left: narrow ? 8 : Math.min(250, Math.round(width * 0.38)) };
+  const height = m.top + rows.length * rowHeight + m.bottom;
+  const x = d3.scaleLog([0.4, 2], [m.left, width - m.right]);
+  const ticks = [0.5, 0.75, 1, 1.5, 2];
+  const lineY = narrow ? rowHeight - 12 : rowHeight / 2;
+
+  const svg = d3.create("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
+    .attr("aria-label", "Ratio of deleted to kept posts by kind of post");
+  svg.append("g").attr("class", "grid").selectAll("line").data(ticks.filter(t => t !== 1)).join("line")
+    .attr("x1", x).attr("x2", x).attr("y1", m.top).attr("y2", height - m.bottom);
+  svg.append("line").attr("class", "ref-line").attr("x1", x(1)).attr("x2", x(1))
+    .attr("y1", m.top).attr("y2", height - m.bottom);
+  svg.append("g").selectAll("text").data(ticks).join("text")
+    .attr("x", x).attr("y", height - m.bottom + 18).attr("text-anchor", "middle").text(t => `${t}×`);
+  svg.append("text").attr("x", x(1) - 8).attr("y", height - 26).attr("text-anchor", "end").text("← kept more");
+  svg.append("text").attr("x", x(1) + 8).attr("y", height - 26).text("deleted more →");
+  svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 4).attr("text-anchor", "middle")
+    .text(narrow ? "Share deleted ÷ share kept (log scale)" :
+                   "Share among deleted posts ÷ share among kept posts (log scale)");
+
+  const rowGroups = svg.append("g").selectAll("g").data(rows, d => d.key).join("g")
+    .attr("transform", (d, i) => `translate(0,${m.top + i * rowHeight})`);
+  rowGroups.append("text").attr("class", "row-label")
+    .attr("x", narrow ? m.left : m.left - 12).attr("y", narrow ? 13 : rowHeight / 2).attr("dy", "0.32em")
+    .attr("text-anchor", narrow ? "start" : "end").text(d => d.name);
+  rowGroups.append("line").attr("class", "ci").attr("y1", lineY).attr("y2", lineY)
+    .style("stroke-width", 2).style("stroke-linecap", "round");
+  rowGroups.append("circle").attr("class", "ghost").attr("cy", lineY).attr("r", 5)
+    .style("fill", "none").style("stroke", "var(--muted)").style("stroke-width", 1.5);
+  rowGroups.append("circle").attr("class", "dot").attr("cy", lineY).attr("r", 5)
+    .style("stroke", "var(--card)").style("stroke-width", 2);
+  // the whole row is the hover and keyboard target
+  rowGroups.append("rect").attr("x", 0).attr("width", width).attr("height", rowHeight)
+    .style("fill", "transparent").attr("tabindex", 0)
+    .on("pointermove focus", (event, d) => showTooltip(event, [
+      { text: `${d.ratio.toFixed(2)}× as common among deleted posts`, strong: true },
+      { text: `95% interval ${d.low.toFixed(2)} to ${d.high.toFixed(2)}`, muted: true },
+      { text: d.name }, { text: d.detail, muted: true }, { text: d.words, muted: true }]))
+    .on("pointerleave blur", hideTooltip);
+
+  function update(newRows, duration) {
+    const byKey = new Map(newRows.map(r => [r.key, r]));
+    rowGroups.each(function (d) { Object.assign(d, byKey.get(d.key)); });
+    const t = svg.transition().duration(duration).ease(d3.easeCubicInOut);
+    rowGroups.select(".ci").transition(t).attr("x1", d => x(d.low)).attr("x2", d => x(d.high))
+      .style("stroke", direction);
+    rowGroups.select(".ghost").transition(t).attr("cx", d => x(d.pooled ?? d.ratio))
+      .style("opacity", compareView === "within" ? 1 : 0);
+    rowGroups.select(".dot").transition(t).attr("cx", d => x(d.ratio)).style("fill", direction);
+  }
+  update(rows, 0);
+  host.replaceChildren(svg.node());
+  compareChart = { update };
+}
+
+// ---------- start ----------
+
+drawKinds();
+drawWipeGroups();
+setupQuiz();
+setupArchivist();
+setupCompare();
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    fitKindLabels();
+    drawGains();
+    updateArchivist(+document.getElementById("review-share").value);
+    drawCompare();
+  }, 150);
+});
