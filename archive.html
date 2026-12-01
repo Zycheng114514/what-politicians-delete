@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. How Many Deletions Can an Archive Catch? | What Do Politicians Delete?</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="wrap">
+  <p class="site"><a href="index.html">What Do Politicians Delete?</a></p>
+  <p class="byline">Zhiyang (Chris) Cheng, PPOL 5205 Data Science III, Georgetown University, Fall 2026</p>
+  <nav class="tabs" aria-label="Pages">
+    <a href="index.html">Overview</a>
+    <a href="quiz.html">1. Quiz</a>
+    <a href="archive.html" aria-current="page">2. Archive slider</a>
+    <a href="compare.html">3. Comparison</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <h1>2. How many deletions can an archive catch?</h1>
+  <p>Suppose an archive can check and save only a share of new posts. It can pick posts at random, or it can check
+    first the posts a model rates riskiest. Use the slider to set the share. Both ways are tested on
+    <span data-fill="testAccounts"></span> accounts the model never saw (<span data-fill="testPosts"></span> posts,
+    <span data-fill="testDeleted"></span> of them later deleted one at a time).</p>
+  <div class="panel">
+    <h3 class="panel-title">Deletions found, by share of posts checked</h3>
+    <div class="control">
+      <label for="review-share">Share of posts checked</label>
+      <input type="range" id="review-share" min="0.5" max="50" step="0.5" value="5">
+      <output id="review-out" for="review-share">5%</output>
+    </div>
+    <p class="note" id="review-day"></p>
+    <div class="readout" id="readout"></div>
+    <div class="chart" id="gains-chart"></div>
+    <details>
+      <summary>Show the numbers</summary>
+      <table id="gains-table"></table>
+    </details>
+  </div>
+  <p>At 5%, the model finds <span data-fill="top5"></span>% of deletions, about <span data-fill="top5Times"></span>
+    times as many as random checks, but it still misses most of them. The words of the post add little. Without them
+    the model finds <span data-fill="top5Meta"></span>%.</p>
+  <p class="note">The model is a logistic regression on the post's words (TF-IDF), its links, media and length, and
+    the author's party, office, followers and election cycle. Methods and references are on the
+    <a href="index.html#methods">overview page</a>.</p>
+  <p class="next"><a href="compare.html">Next: 3. Which kinds of posts are deleted more often?</a></p>
+</main>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="data/site_data.js"></script>
+<script src="data/stm_topics.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

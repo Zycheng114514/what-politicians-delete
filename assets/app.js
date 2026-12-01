@@ -119,7 +119,7 @@ function fillTable(id, header, rows) {
 
 const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.toFixed(2)})`;
 
-// ---------- part 1: kinds of deletion and who empties an account ----------
+// ---------- overview page: kinds of deletion and account wipes by role ----------
 
 function drawKinds() {
   const names = { "Account wipe": "Account wipes", "Selective deletion": "Deleted one at a time",
@@ -167,13 +167,13 @@ function drawWipeGroups() {
     row.querySelector(".bar-value").textContent = `${d.share.toFixed(1)}%`;
     row.querySelector(".bar-count").textContent = `${comma(d.wiped)} of ${comma(d.accounts)}`;
     row.setAttribute("aria-label", `${d.name}: ${d.share}%, ${d.wiped} of ${comma(d.accounts)} accounts`);
-    hoverTip(row, [{ text: `${d.share.toFixed(1)}% emptied out`, strong: true },
+    hoverTip(row, [{ text: `${d.share.toFixed(1)}% deleted more than half of their posts`, strong: true },
                    { text: `${comma(d.wiped)} of ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
     host.append(row);
   }
 }
 
-// ---------- part 2: quiz ----------
+// ---------- quiz page ----------
 
 function setupQuiz() {
   let i = 0, you = 0, model = 0;
@@ -241,7 +241,7 @@ function setupQuiz() {
     verdict.replaceChildren();
     const mark = document.createElement("span");
     mark.className = youRight ? "right" : "wrong";
-    mark.textContent = youRight ? "✓ Right. " : "✕ Not this one. ";
+    mark.textContent = youRight ? "✓ Correct. " : "✕ Wrong. ";
     verdict.append(mark, modelRight ? "The model also rated the deleted post riskier." :
                                       "The model rated the other post riskier.");
     document.getElementById("score-you").textContent = you;
@@ -274,7 +274,7 @@ function setupQuiz() {
   render();
 }
 
-// ---------- part 3: review-capacity slider ----------
+// ---------- archive page: review-capacity slider ----------
 
 const MAX_REVIEW = 50;   // the slider and the chart stop at half of all posts
 const gainSeries = [
@@ -304,8 +304,8 @@ function updateArchivist(share) {
   const i = gains.reviewed.indexOf(share);
   document.getElementById("review-out").textContent = `${share}%`;
   document.getElementById("review-day").textContent =
-    `Across the ${comma(gains.all_accounts)} accounts analyzed here (emptied accounts left out), that is about ` +
-    `${comma(Math.round(share / 100 * gains.posts_per_day))} posts a day.`;
+    `That is about ${comma(Math.round(share / 100 * gains.posts_per_day))} posts a day across the ` +
+    `${comma(gains.all_accounts)} accounts studied here (account wipes not counted).`;
   const readout = document.getElementById("readout");
   readout.replaceChildren();
   for (const s of gainSeries) {
@@ -390,7 +390,7 @@ function drawGains() {
   };
 }
 
-// ---------- part 4: what gets deleted, three comparisons ----------
+// ---------- comparison page: three comparisons ----------
 
 let compareView = "pooled";
 let compareChart = null;
@@ -419,24 +419,24 @@ function compareCaption(view) {
   if (view === "pooled") {
     const policy = ["Legislation and funding", "Health care", "Biden administration and the border"]
       .map(n => find(k, n).ratio);
-    return `Pooling everyone's posts, voting and election posts look ${find(k, "Voting and elections").ratio.toFixed(2)} ` +
-      `times as common among deleted posts, and the three policy groups only ${d3.min(policy).toFixed(2)} to ` +
-      `${d3.max(policy).toFixed(2)} times. But this mixes politicians: a few accounts that delete a lot can create ` +
-      `these gaps on their own.`;
+    return `With all posts pooled, voting and election posts are ${find(k, "Voting and elections").ratio.toFixed(2)} ` +
+      `times as common among deleted posts as among kept posts, and the three policy groups ` +
+      `${d3.min(policy).toFixed(2)} to ${d3.max(policy).toFixed(2)} times. This comparison mixes politicians, so a ` +
+      `few accounts that delete a lot can create these differences.`;
   }
   if (view === "within") {
-    return `Now each deleted post is compared with up to five kept posts by the same politician in the same month. ` +
-      `Hollow circles mark where each group was with all posts pooled. The voting gap is gone: ` +
-      `${interval(find(k, "Voting and elections"))}. The policy gaps mostly shrink toward 1. Community and district ` +
-      `events are still more common among deleted posts, ${interval(find(k, "Community and district events"))}, ` +
-      `and holidays less, ${interval(find(k, "Holidays and commemorations"))}.`;
+    return `Here each deleted post is compared with up to five kept posts by the same politician in the same month. ` +
+      `Hollow circles show the values with all posts pooled. Voting posts drop to ` +
+      `${interval(find(k, "Voting and elections"))}, which is no clear difference, and the policy groups move ` +
+      `toward 1. Community and district events stay higher, ${interval(find(k, "Community and district events"))}, ` +
+      `and holidays stay lower, ${interval(find(k, "Holidays and commemorations"))}.`;
   }
   const s = compareRows("stm");
-  return `The topic model splits posts more finely, on the same matched sample. Town halls and live events stand ` +
-    `out most, ${interval(find(s, "Town halls and live events"))}, followed by casual remarks and endorsements. ` +
-    `Voting is close to 1, ${interval(find(s, "Voting and elections"))}. Holiday greetings, prices and veterans ` +
-    `posts are less common among deleted posts. ${STM_DATA.k - s.length} of ${STM_DATA.k} topics are ` +
-    `not shown: they mix unrelated posts or come from a single campaign.`;
+  return `The topic model uses the same matched sample but splits posts into ${STM_DATA.k} topics. Town halls and ` +
+    `live events have the highest value, ${interval(find(s, "Town halls and live events"))}, followed by casual ` +
+    `remarks and endorsements. Voting is ${interval(find(s, "Voting and elections"))}. Holiday greetings, prices ` +
+    `and veterans posts are less common among deleted posts. ${STM_DATA.k - s.length} of the ${STM_DATA.k} topics ` +
+    `are not shown because they mix unrelated posts or come from a single campaign.`;
 }
 
 const compareTitles = {
@@ -533,21 +533,23 @@ function drawCompare() {
   compareChart = { update };
 }
 
-// ---------- start ----------
+// ---------- start: each page runs only the parts it has ----------
 
-drawKinds();
-drawWipeGroups();
-setupQuiz();
-setupArchivist();
-setupCompare();
+const has = id => document.getElementById(id) !== null;
+if (has("kinds-bar")) { drawKinds(); drawWipeGroups(); }
+if (has("quiz-panel")) setupQuiz();
+if (has("gains-chart")) setupArchivist();
+if (has("compare-chart")) setupCompare();
 
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    fitKindLabels();
-    drawGains();
-    updateArchivist(+document.getElementById("review-share").value);
-    drawCompare();
+    if (has("kinds-bar")) fitKindLabels();
+    if (has("gains-chart")) {
+      drawGains();
+      updateArchivist(+document.getElementById("review-share").value);
+    }
+    if (has("compare-chart")) drawCompare();
   }, 150);
 });

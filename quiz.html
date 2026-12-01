@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Which Post Was Deleted? | What Do Politicians Delete?</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="wrap">
+  <p class="site"><a href="index.html">What Do Politicians Delete?</a></p>
+  <p class="byline">Zhiyang (Chris) Cheng, PPOL 5205 Data Science III, Georgetown University, Fall 2026</p>
+  <nav class="tabs" aria-label="Pages">
+    <a href="index.html">Overview</a>
+    <a href="quiz.html" aria-current="page">1. Quiz</a>
+    <a href="archive.html">2. Archive slider</a>
+    <a href="compare.html">3. Comparison</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <h1>1. Which post was deleted?</h1>
+  <p>Each pair below comes from one politician in one month. One of the two posts was later deleted. Click the one you
+    think was deleted. You will then see the answer and which post the model rated riskier.</p>
+  <div class="panel" id="quiz-panel">
+    <div class="quiz-top">
+      <span id="quiz-progress"></span>
+      <ol class="quiz-steps" id="quiz-steps" aria-label="Your answers so far"></ol>
+      <span class="score">You <strong id="score-you">0</strong> · Model <strong id="score-model">0</strong></span>
+    </div>
+    <div id="quiz-play">
+      <div class="pair">
+        <button class="post" id="post-a"><span class="who">Post A</span><span class="text"></span><span class="extra"></span></button>
+        <button class="post" id="post-b"><span class="who">Post B</span><span class="text"></span><span class="extra"></span></button>
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <button class="btn" id="quiz-next" hidden>Next pair</button>
+    </div>
+    <div class="quiz-end" id="quiz-end" hidden>
+      <div class="vs">
+        <div><div class="big" id="end-you"></div><div class="note">You</div></div>
+        <div><div class="big" id="end-model"></div><div class="note">Model</div></div>
+      </div>
+      <p>Ten pairs is a small sample. Across <span data-fill="pairN"></span> deleted posts from accounts the model never
+        saw, the model gives the deleted post a higher score than a kept post by the same politician in the same month
+        <span data-fill="pairText"></span>% of the time. A coin flip would get 50%. Without the words of the post, using
+        only links, media and length, it gets <span data-fill="pairMeta"></span>%.</p>
+      <button class="btn ghost" id="quiz-restart">Play again</button>
+    </div>
+  </div>
+  <p class="note">Publishing deleted posts word for word raises ethical problems (Meeks, 2018), so the posts are
+    paraphrased, with names, places and hashtags removed. The pairs come from accounts the model never saw in training,
+    taken in random order. Methods and references are on the <a href="index.html#methods">overview page</a>.</p>
+  <p class="next"><a href="archive.html">Next: 2. How many deletions can an archive catch?</a></p>
+</main>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="data/site_data.js"></script>
+<script src="data/stm_topics.js"></script>
+<script src="data/quiz.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
