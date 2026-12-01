@@ -10,7 +10,7 @@
 <header class="wrap">
   <p class="site"><a href="index.html">What Do Politicians Delete?</a></p>
   <p class="byline">Zhiyang (Chris) Cheng, PPOL 5205 Data Science III, Georgetown University, Fall 2026</p>
-  <nav class="tabs" aria-label="Pages">
+  <nav aria-label="Pages">
     <a href="index.html">Overview</a>
     <a href="compare.html" aria-current="page">1. Comparisons</a>
     <a href="archive.html">2. Watchdog slider</a>
@@ -24,20 +24,21 @@
     difference, and a value above 1 means the kind is more common among deleted posts. The line around each dot is a
     95% interval: the range the value would likely fall in with a different set of politicians, found by resampling
     accounts.</p>
-  <p>The buttons switch between three comparisons. The first two use the same 10 K-means groups of posts. The third
-    uses the topics of a structural topic model.</p>
-  <div class="toggle" role="group" aria-label="Comparison">
-    <button data-view="pooled" aria-pressed="true">All posts</button>
-    <button data-view="within" aria-pressed="false">Same politician, same month</button>
-    <button data-view="stm" aria-pressed="false">Topic model</button>
-  </div>
-  <button class="btn ghost" id="contested-btn" aria-pressed="false">Highlight contested issues</button>
+  <p>There are three comparisons. The first two use the same 10 K-means groups of posts. The third uses the topics of
+    a structural topic model.</p>
+  <fieldset>
+    <legend>Comparison</legend>
+    <label><input type="radio" name="view" value="pooled" checked> All posts</label>
+    <label><input type="radio" name="view" value="within"> Same politician, same month</label>
+    <label><input type="radio" name="view" value="stm"> Topic model</label>
+    <br>
+    <label><input type="checkbox" id="contested"> Highlight contested issues</label>
+  </fieldset>
   <p class="caption" id="compare-caption" aria-live="polite"></p>
-  <div class="panel">
-    <h3 class="panel-title" id="compare-chart-title"></h3>
+  <div class="figure">
+    <h3 class="figure-title" id="compare-chart-title"></h3>
     <ul class="legend" id="compare-legend"></ul>
-    <p class="note">Click a row to highlight it, or use the button above to highlight all contested issues. The
-      highlight stays when you switch comparisons.</p>
+    <p class="note">Click a row to highlight it. The highlight stays when you switch comparisons.</p>
     <div class="chart" id="compare-chart"></div>
     <details>
       <summary>Show the numbers</summary>

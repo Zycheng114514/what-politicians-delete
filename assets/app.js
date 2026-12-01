@@ -4,8 +4,8 @@
 const comma = d3.format(",");
 const tooltip = document.getElementById("tooltip");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const colors = { model: "var(--s1)", meta: "var(--s2)", random: "var(--neutral)", you: "var(--s2)",
-                 more: "var(--more)", less: "var(--less)", same: "var(--neutral)" };
+const colors = { model: "var(--blue)", meta: "var(--orange)", random: "var(--gray)", you: "var(--orange)",
+                 more: "var(--red)", less: "var(--blue)", same: "var(--gray)" };
 
 // ---------- numbers used in the text: every <span data-fill="name"> gets facts[name] ----------
 
@@ -140,10 +140,12 @@ const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.to
 function drawKinds() {
   const names = { "Account wipe": "Account wipes", "Selective deletion": "Deleted one at a time",
                   "Correction": "Corrections" };
+  const fills = ["var(--blue)", "var(--orange)", "var(--green)"];
   const bar = document.getElementById("kinds-bar");
   SITE_DATA.kinds.forEach((k, i) => {
     const part = document.createElement("div");
-    part.className = `segment fill-${i + 1}`;
+    part.className = "segment";
+    part.style.background = fills[i];
     part.style.flex = `${k.deleted_posts} 1 0`;
     part.tabIndex = 0;
     part.setAttribute("aria-label",
@@ -155,7 +157,7 @@ function drawKinds() {
                     { text: `${names[k.kind]}, ${comma(k.accounts)} accounts`, muted: true }]);
     bar.append(part);
   });
-  legend("kinds-legend", SITE_DATA.kinds.map((k, i) => [`var(--s${i + 1})`, names[k.kind]]), "swatch");
+  legend("kinds-legend", SITE_DATA.kinds.map((k, i) => [fills[i], names[k.kind]]), "swatch");
   fitKindLabels();
 }
 
@@ -235,13 +237,13 @@ function drawMonthly() {
     .text(narrow ? "2025 on: 2026 roster only" : "From 2025: sitting members and 2026 candidates only");
 
   svg.append("path").attr("d", d3.line().x(d => x(d.date)).y(d => y(d.rate))(data))
-    .style("fill", "none").style("stroke", "var(--s2)").style("stroke-width", 2).style("stroke-linejoin", "round");
+    .style("fill", "none").style("stroke", "var(--orange)").style("stroke-width", 2).style("stroke-linejoin", "round");
 
   // label the election month and the month driven by one account
   for (const [month, text, anchor] of [["2024-11", "Election month", "end"], ["2026-06", "Mostly one account", "end"]]) {
     const d = at(month);
     svg.append("circle").attr("cx", x(d.date)).attr("cy", y(d.rate)).attr("r", 4)
-      .style("fill", "var(--s2)").style("stroke", "var(--card)").style("stroke-width", 2);
+      .style("fill", "var(--orange)").style("stroke", "#fff").style("stroke-width", 2);
     svg.append("text").attr("class", "chart-note").attr("x", x(d.date) - 8).attr("y", y(d.rate) - 8)
       .attr("text-anchor", anchor).text(text);
   }
@@ -275,25 +277,9 @@ function setupQuiz() {
   const verdict = document.getElementById("verdict");
   const next = document.getElementById("quiz-next");
 
-  // one box per pair: ✓ or ✕ for the visitor's answers so far, outline on the current pair
-  const steps = document.getElementById("quiz-steps");
-  function drawSteps(results) {
-    steps.replaceChildren();
-    QUIZ.forEach((_, k) => {
-      const box = document.createElement("li");
-      const done = k < results.length;
-      box.className = done ? (results[k] ? "step right" : "step wrong") : (k === i ? "step current" : "step");
-      box.textContent = done ? (results[k] ? "✓" : "✕") : "";
-      box.setAttribute("aria-label", done ? `Pair ${k + 1}: ${results[k] ? "right" : "wrong"}` : `Pair ${k + 1}`);
-      steps.append(box);
-    });
-  }
-  let results = [];
-
   function render() {
     const pair = QUIZ[i];
     document.getElementById("quiz-progress").textContent = `Pair ${i + 1} of ${QUIZ.length}`;
-    drawSteps(results);
     for (const side of ["a", "b"]) {
       const card = cards[side];
       card.disabled = false;
@@ -312,8 +298,6 @@ function setupQuiz() {
     const modelRight = modelSide === pair.deleted;
     you += youRight;
     model += modelRight;
-    results.push(youRight);
-    drawSteps(results);
 
     for (const s of ["a", "b"]) {
       const card = cards[s];
@@ -367,7 +351,7 @@ function setupQuiz() {
     if (i < QUIZ.length) render(); else finish();
   });
   document.getElementById("quiz-restart").addEventListener("click", () => {
-    i = 0; you = 0; model = 0; results = [];
+    i = 0; you = 0; model = 0;
     document.getElementById("score-you").textContent = 0;
     document.getElementById("score-model").textContent = 0;
     document.getElementById("quiz-end").hidden = true;
@@ -427,20 +411,16 @@ function updateArchivist(share) {
   document.getElementById("review-day").textContent =
     `That is about ${comma(Math.round(share / 100 * gains.posts_per_day))} posts a day across the ` +
     `${comma(gains.all_accounts)} accounts studied here (account wipes not counted).`;
-  const readout = document.getElementById("readout");
-  readout.replaceChildren();
-  for (const s of gainSeries) {
-    const value = found(s.key, i);
-    const tile = document.createElement("div");
-    tile.innerHTML = '<div class="label"><span class="linekey"></span><span></span></div>' +
-                     '<div class="value"></div><div class="sub"></div>';
-    tile.querySelector(".linekey").style.background = s.color;
-    tile.querySelector(".label span:last-child").textContent = s.name;
-    tile.querySelector(".value").textContent = `${value.toFixed(1)}%`;
-    tile.querySelector(".sub").textContent =
-      `${comma(Math.round(value * gains.test_deleted / 100))} of ${comma(gains.test_deleted)} deletions`;
-    readout.append(tile);
-  }
+  fillTable("readout", ["Posts chosen by", "Deletions found", `Of ${comma(gains.test_deleted)} deletions`],
+    gainSeries.map(s => [s.name, `${found(s.key, i).toFixed(1)}%`,
+                         comma(Math.round(found(s.key, i) * gains.test_deleted / 100))]));
+  // a short line in each row's color, so the table is also the chart's legend
+  gainSeries.forEach((s, k) => {
+    const key = document.createElement("span");
+    key.className = "linekey";
+    key.style.background = s.color;
+    document.getElementById("readout").rows[k + 1].cells[0].prepend(key, " ");
+  });
   gainsChart.mark(i);
 }
 
@@ -479,7 +459,7 @@ function drawGains() {
   marker.append("line").attr("class", "marker").attr("y1", y(0)).attr("y2", m.top);
   // the main model's dot is drawn last so it stays on top
   const dots = marker.selectAll("circle").data(gainSeries.slice().reverse()).join("circle").attr("r", 5)
-    .style("fill", s => s.color).style("stroke", "var(--card)").style("stroke-width", 2);
+    .style("fill", s => s.color).style("stroke", "#fff").style("stroke-width", 2);
   const hover = svg.append("line").attr("class", "marker").attr("y1", y(0)).attr("y2", m.top)
     .style("opacity", 0.5).attr("visibility", "hidden");
 
@@ -582,24 +562,23 @@ const compareTitles = {
 function setupCompare() {
   legend("compare-legend", [[colors.more, "More common among deleted posts"],
     [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey");
-  for (const button of document.querySelectorAll(".toggle button")) {
-    button.addEventListener("click", () => {
+  // a reloaded page can come back with another comparison or the checkbox already chosen
+  compareView = document.querySelector("input[name=view]:checked").value;
+  const contested = document.getElementById("contested");
+  if (contested.checked) highlighted = new Set(CONTESTED);
+  for (const radio of document.querySelectorAll("input[name=view]")) {
+    radio.addEventListener("change", () => {
       const before = compareView;
-      compareView = button.dataset.view;
-      for (const b of document.querySelectorAll(".toggle button")) {
-        b.setAttribute("aria-pressed", b === button);
-      }
+      compareView = radio.value;
+      // the two K-means comparisons have the same rows, so the dots can move; the topic model has other rows
       const sameRows = before !== "stm" && compareView !== "stm";
       if (sameRows) compareChart.update(compareRows(compareView), reduceMotion ? 0 : 750, compareView === "within");
       else drawCompare();
       updateCompareText();
     });
   }
-  const contested = document.getElementById("contested-btn");
-  contested.addEventListener("click", () => {
-    const on = contested.getAttribute("aria-pressed") !== "true";
-    contested.setAttribute("aria-pressed", on);
-    highlighted = on ? new Set(CONTESTED) : new Set(["Voting and elections"]);
+  contested.addEventListener("change", () => {
+    highlighted = contested.checked ? new Set(CONTESTED) : new Set(["Voting and elections"]);
     markHighlighted(document.getElementById("compare-chart"), highlighted);
   });
   drawCompare();
@@ -620,7 +599,7 @@ function drawCompare() {
     ghosts: compareView === "within",
     onPick: d => {
       highlighted = new Set([d.name]);
-      document.getElementById("contested-btn").setAttribute("aria-pressed", "false");
+      document.getElementById("contested").checked = false;
       markHighlighted(host, highlighted);
     },
   });
@@ -676,9 +655,9 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
   rowGroups.append("line").attr("class", "ci").attr("y1", lineY).attr("y2", lineY)
     .style("stroke-width", 2).style("stroke-linecap", "round");
   rowGroups.append("circle").attr("class", "ghost").attr("cy", lineY).attr("r", 5)
-    .style("fill", "none").style("stroke", "var(--muted)").style("stroke-width", 1.5);
+    .style("fill", "none").style("stroke", "var(--gray)").style("stroke-width", 1.5);
   rowGroups.append("circle").attr("class", "dot").attr("cy", lineY).attr("r", 5)
-    .style("stroke", "var(--card)").style("stroke-width", 2);
+    .style("stroke", "#fff").style("stroke-width", 2);
   // the whole row is the hover target, and the click and keyboard target when onPick is given
   const target = rowGroups.append("rect").attr("x", 0).attr("width", width).attr("height", rowHeight)
     .style("fill", "transparent").attr("tabindex", 0)

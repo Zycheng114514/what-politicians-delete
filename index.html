@@ -15,7 +15,7 @@
 <header class="wrap">
   <h1>What Do Politicians Delete?</h1>
   <p class="byline">Zhiyang (Chris) Cheng, PPOL 5205 Data Science III, Georgetown University, Fall 2026</p>
-  <nav class="tabs" aria-label="Pages">
+  <nav aria-label="Pages">
     <a href="index.html" aria-current="page">Overview</a>
     <a href="compare.html">1. Comparisons</a>
     <a href="archive.html">2. Watchdog slider</a>
@@ -26,30 +26,29 @@
 <main class="wrap">
   <section>
     <p>Deleting a post is one way politicians control what the public can see of them (Meeks, 2018). Politwoops used
-      to save politicians' deleted tweets, but it stopped tracking them in 2023 (Willis, 2023). This site asks what
+      to save politicians' deleted tweets, but it stopped tracking them in 2023 (Willis, 2023). My project asks what
       members of Congress and congressional candidates remove from public view on X, and whether a watchdog could
       tell in advance which posts they will remove.</p>
-    <p>I collected <span data-fill="posts"></span> original posts from <span data-fill="accounts"></span> accounts,
+    <p>I use <span data-fill="posts"></span> original posts from <span data-fill="accounts"></span> accounts,
       published from September 2023 to October 2026. When I checked them in October 2026,
-      <span data-fill="deleted"></span> had been deleted by their authors. The four figures below show who removed
-      them, when the removed posts were written, and what they were about. The three pages after the overview let you
-      explore the data yourself.</p>
+      <span data-fill="deleted"></span> had been deleted by their authors. This page shows the main results in four
+      figures. The other three pages are interactive.</p>
   </section>
 
   <section id="accounts" aria-labelledby="accounts-title">
-    <h2 id="accounts-title">Who removes posts</h2>
+    <h2 id="accounts-title">Kinds of deletion</h2>
     <p><span data-fill="wipeAccounts"></span> accounts deleted more than half of their posts. I call these account
       wipes. They hold <span data-fill="wipeShare"></span>% of all deleted posts. Almost all of them belong to 2024
       candidates who are not in Congress and are not running in 2026 (<span data-fill="cand2024Wiped"></span> of
       <span data-fill="cand2024Accounts"></span> such accounts). None of the <span data-fill="sittingAccounts"></span>
       accounts of sitting members did this.</p>
-    <div class="panel">
-      <h3 class="panel-title">Figure 1. Deleted posts by kind of deletion</h3>
+    <div class="figure">
+      <h3 class="figure-title">Figure 1. Deleted posts by kind of deletion</h3>
       <div class="segbar" id="kinds-bar" role="img" aria-label="Deleted posts by kind of deletion"></div>
       <ul class="legend" id="kinds-legend"></ul>
     </div>
-    <div class="panel">
-      <h3 class="panel-title">Figure 2. Accounts that deleted more than half of their posts</h3>
+    <div class="figure">
+      <h3 class="figure-title">Figure 2. Accounts that deleted more than half of their posts</h3>
       <p class="note">Accounts with at least 20 posts, by the politician's role in October 2026.</p>
       <div class="bars" id="wipe-bars"></div>
     </div>
@@ -60,9 +59,9 @@
   </section>
 
   <section id="when" aria-labelledby="when-title">
-    <h2 id="when-title">When the removed posts were written</h2>
-    <div class="panel">
-      <h3 class="panel-title">Figure 3. Share of posts later deleted one at a time, by month posted</h3>
+    <h2 id="when-title">Deletion rate by month</h2>
+    <div class="figure">
+      <h3 class="figure-title">Figure 3. Share of posts later deleted one at a time, by month posted</h3>
       <p class="note">Corrections and account wipes are left out. Posts from 2026 had less time to be deleted before
         the October 2026 check.</p>
       <div class="chart" id="monthly-chart"></div>
@@ -78,12 +77,12 @@
   </section>
 
   <section id="what" aria-labelledby="what-title">
-    <h2 id="what-title">What the removed posts were about</h2>
+    <h2 id="what-title">Topics of deleted posts</h2>
     <p>Here each deleted post is compared with up to five kept posts by the same politician in the same month, so a
       few politicians who delete a lot cannot drive the result. The topics come from a structural topic model. A value
       of 1 means a topic is as common among deleted posts as among kept posts.</p>
-    <div class="panel">
-      <h3 class="panel-title">Figure 4. Deleted vs. kept posts by topic, same politician and month</h3>
+    <div class="figure">
+      <h3 class="figure-title">Figure 4. Deleted vs. kept posts by topic, same politician and month</h3>
       <ul class="legend" id="topics-legend"></ul>
       <p class="note">Gray bands mark contested issues. The line around each dot is a 95% interval from resampling
         accounts.</p>
@@ -103,36 +102,28 @@
       (<span data-fill="rHoliday"></span>) less often.</p>
   </section>
 
-  <section id="archive" aria-labelledby="archive-title">
-    <h2 id="archive-title">What this means</h2>
+  <section id="conclusions" aria-labelledby="conclusions-title">
+    <h2 id="conclusions-title">Conclusions</h2>
     <p>Most deleted posts disappeared in bulk, from accounts that deleted most of their posts. Posts deleted one at a
       time lean toward event notices, casual remarks and endorsements. At the level of topics, the data does not show
       politicians removing their positions on contested issues. It also does not show why any post was deleted, and
       some removals are likely routine, such as an event notice taken down after the event.</p>
     <p>For a watchdog, saving full copies of candidates' accounts would have kept <span data-fill="wipeShare"></span>%
-      of the deleted posts. Single deletions are hard to see coming. Checking the 5% of posts a model rates riskiest
+      of the deleted posts. Single deletions are hard to predict. Checking the 5% of posts a model rates riskiest
       finds <span data-fill="top5"></span>% of them, and within one politician's posts from the same month the model
       picks the deleted post only <span data-fill="pairText"></span>% of the time.</p>
   </section>
 
-  <section aria-labelledby="parts-title">
-    <h2 id="parts-title">Explore the data yourself</h2>
-    <div class="parts">
-      <a class="part" href="compare.html">
-        <strong>1. What kinds of posts do politicians remove?</strong>
-        <span>Switch between three ways of comparing deleted and kept posts and see which results hold up.</span>
-      </a>
-      <a class="part" href="archive.html">
-        <strong>2. How many deletions could a watchdog catch?</strong>
-        <span>Guess first, then set how many posts a watchdog can check and see what a model and random checks
-          find.</span>
-      </a>
-      <a class="part" href="quiz.html">
-        <strong>3. Which post was deleted?</strong>
-        <span>Ten pairs of posts by the same politician. Guess which one was deleted and compare your score with the
-          model's.</span>
-      </a>
-    </div>
+  <section aria-labelledby="pages-title">
+    <h2 id="pages-title">Interactive pages</h2>
+    <ol class="pages">
+      <li><a href="compare.html">What kinds of posts do politicians remove?</a> Three ways of comparing deleted and
+        kept posts. Some results change with the comparison.</li>
+      <li><a href="archive.html">How many deletions could a watchdog catch?</a> Set the share of posts a watchdog can
+        check and see how many deletions a model and random checks find.</li>
+      <li><a href="quiz.html">Which post was deleted?</a> Ten pairs of posts, each pair by one politician in one
+        month. Guess which post was deleted and compare your score with the model's.</li>
+    </ol>
   </section>
 
   <section id="methods" aria-labelledby="methods-title">

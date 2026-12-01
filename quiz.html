@@ -10,7 +10,7 @@
 <header class="wrap">
   <p class="site"><a href="index.html">What Do Politicians Delete?</a></p>
   <p class="byline">Zhiyang (Chris) Cheng, PPOL 5205 Data Science III, Georgetown University, Fall 2026</p>
-  <nav class="tabs" aria-label="Pages">
+  <nav aria-label="Pages">
     <a href="index.html">Overview</a>
     <a href="compare.html">1. Comparisons</a>
     <a href="archive.html">2. Watchdog slider</a>
@@ -22,13 +22,12 @@
   <h1>3. Which post was deleted?</h1>
   <p>Each pair below comes from one politician in one month. One of the two posts was later deleted. Click the one you
     think was deleted. You will then see the answer and which post the model rated riskier.</p>
-  <div class="panel" id="quiz-panel">
-    <div class="quiz-top">
-      <span id="quiz-progress"></span>
-      <ol class="quiz-steps" id="quiz-steps" aria-label="Your answers so far"></ol>
-      <span class="score">You <strong id="score-you">0</strong> · Model <strong id="score-model">0</strong></span>
-    </div>
+  <div id="quiz-panel">
     <div id="quiz-play">
+      <div class="quiz-top">
+        <span id="quiz-progress"></span>
+        <span>You <strong id="score-you">0</strong>, model <strong id="score-model">0</strong></span>
+      </div>
       <div class="pair">
         <button class="post" id="post-a"><span class="who">Post A</span><span class="text"></span><span class="extra"></span></button>
         <button class="post" id="post-b"><span class="who">Post B</span><span class="text"></span><span class="extra"></span></button>
@@ -36,15 +35,15 @@
       <p class="verdict" id="verdict" aria-live="polite"></p>
       <button class="btn" id="quiz-next" hidden>Next pair</button>
     </div>
-    <div class="quiz-end" id="quiz-end" hidden>
-      <h3 class="panel-title">Share of pairs where the deleted post was picked</h3>
+    <div class="figure" id="quiz-end" hidden>
+      <h3 class="figure-title">Share of pairs where the deleted post was picked</h3>
       <div class="bars" id="quiz-bars"></div>
       <p>Ten pairs is a small sample. Across <span data-fill="pairN"></span> deleted posts from accounts the model never
         saw, the model gives the deleted post a higher score than a kept post by the same politician in the same month
         <span data-fill="pairText"></span>% of the time. A coin flip would get 50%. Without the words of the post, using
         only links, media and length, it gets <span data-fill="pairMeta"></span>%. If politicians mostly removed
         posts that stand out, the model would pick the removed post far more often than that.</p>
-      <button class="btn ghost" id="quiz-restart">Play again</button>
+      <button class="btn" id="quiz-restart">Play again</button>
     </div>
   </div>
   <p class="note">Publishing deleted posts word for word raises ethical problems (Meeks, 2018), so the posts are
