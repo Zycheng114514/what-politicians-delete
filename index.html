@@ -184,9 +184,9 @@
     <h3>Grouping posts (K-means)</h3>
     <p>Truncated SVD, a version of PCA for word weights, first shrinks each post to 100 numbers. K-means then puts
       posts with similar numbers into groups. It does not know which posts were deleted. Posts do not fall into sharp
-      groups: for 4 to 20 groups the silhouette score, which is near 1 when groups are clearly apart and near 0 when
-      they overlap, stayed below 0.05, and the elbow plot had no clear bend. I kept 10 groups that could be read, and
-      named each one after reading 20 of its posts.</p>
+      groups: with 4 to 20 groups the silhouette score stayed below 0.05, where 1 means groups are clearly apart and 0
+      means they overlap, and the elbow plot had no clear bend. I used 10 groups, few enough to name, and named each
+      one after reading 20 of its posts.</p>
     <h3>Predicting deletion (logistic regression)</h3>
     <p>The model estimates each post's chance of being deleted from its words, whether it has a link or media, its
       length, and the author's party, office, followers and election cycle. I trained it on 75% of accounts and tested
