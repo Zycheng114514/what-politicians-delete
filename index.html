@@ -15,6 +15,7 @@
 <header class="wrap">
   <p class="eyebrow">Deleted X posts by U.S. members of Congress and congressional candidates, 2023 to 2026</p>
   <h1>What do politicians delete?</h1>
+  <p class="byline">Zhiyang (Chris) Cheng · PPOL 5205 Data Science III, Georgetown University, fall 2026</p>
   <p class="lede">Politwoops, the archive that saved politicians' deleted tweets, stopped working in 2023
     (Willis, 2023). I gathered
     <span data-fill="posts"></span> original X posts that <span data-fill="accounts"></span> accounts of members of
@@ -126,8 +127,8 @@
   <section id="compare" aria-labelledby="compare-title">
     <h2 id="compare-title">4. What gets deleted depends on the comparison</h2>
     <p>Each dot shows how common a kind of post is among deleted posts compared with kept posts. At 1 there is no
-      difference. Right of 1, the kind is more common among deleted posts. The line around each dot is a 95% interval
-      from resampling accounts.</p>
+      difference. Right of 1, the kind is more common among deleted posts. The line around each dot is a 95% interval:
+      the range the ratio would likely fall in with a different set of politicians, found by resampling accounts.</p>
     <div class="toggle" role="group" aria-label="Comparison">
       <button data-view="pooled" aria-pressed="true">All posts</button>
       <button data-view="within" aria-pressed="false">Same politician, same month</button>
@@ -184,9 +185,9 @@
     <h3>Grouping posts (K-means)</h3>
     <p>Truncated SVD, a version of PCA for word weights, first shrinks each post to 100 numbers. K-means then puts
       posts with similar numbers into groups. It does not know which posts were deleted. Posts do not fall into sharp
-      groups: with 4 to 20 groups the silhouette score stayed below 0.05, where 1 means groups are clearly apart and 0
-      means they overlap, and the elbow plot had no clear bend. I used 10 groups, few enough to name, and named each
-      one after reading 20 of its posts.</p>
+      groups. With 4 to 20 groups, the silhouette score stayed below 0.05, where 1 means groups are clearly apart and 0
+      means they overlap. The elbow plot, which shows how much each extra group tightens the groups, had no clear bend.
+      I used 10 groups, few enough to name, and named each one after reading 20 of its posts.</p>
     <h3>Predicting deletion (logistic regression)</h3>
     <p>The model estimates each post's chance of being deleted from its words, whether it has a link or media, its
       length, and the author's party, office, followers and election cycle. I trained it on 75% of accounts and tested
@@ -203,8 +204,9 @@
       same politician in the same month: <span data-fill="matchedDeleted"></span> deleted and
       <span data-fill="matchedKept"></span> kept posts from <span data-fill="matchedAccounts"></span> accounts.</p>
     <h3>Checking the results</h3>
-    <p>Every prediction number comes from accounts the model never saw. A random forest found fewer deletions in the
-      riskiest 5% of posts (18%, against <span data-fill="top5"></span>%), so the site uses the logistic regression.
+    <p>Every prediction number comes from accounts the model never saw. A random forest, which combines many decision
+      trees, found fewer deletions in the riskiest 5% of posts (18%, against <span data-fill="top5"></span>%), so the
+      site uses the logistic regression.
       The 95% intervals come from resampling whole accounts 1,000 times, so a gap that rests on a few accounts gets a
       wide interval. K-means and the topic model group posts in different ways, and within the same politician and
       month both find event notices more common among deleted posts and holiday posts less common.</p>
