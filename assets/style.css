@@ -214,6 +214,9 @@ input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--s1); }
 .chart .axis-line { stroke: var(--axis); }
 .chart .ref-line { stroke: var(--axis); stroke-width: 1.5; }
 .chart .marker { stroke: var(--ink-2); stroke-width: 1; }
+.chart .chart-note { fill: var(--ink-2); font-size: 12px; }
+#contested-btn { margin: 0 0 12px 8px; vertical-align: top; font-size: 14px; padding: 7px 12px; }
+.btn.ghost[aria-pressed="true"] { background: var(--s1); border-color: var(--s1); color: #ffffff; }
 .tooltip {
   position: fixed; z-index: 10; pointer-events: none; max-width: 280px;
   background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
@@ -223,7 +226,7 @@ input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--s1); }
 .tooltip strong { font-weight: 600; }
 .tooltip .muted { color: var(--ink-2); }
 
-details { margin-top: 12px; font-size: 14px; }
+details { margin-top: 12px; font-size: 14px; overflow-x: auto; }
 summary { cursor: pointer; color: var(--ink-2); }
 table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--grid); }

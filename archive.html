@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2. How Many Deletions Can an Archive Catch? | What Do Politicians Delete?</title>
+<title>2. How Many Deletions Could a Watchdog Catch? | What Do Politicians Delete?</title>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -12,20 +12,20 @@
   <p class="byline">Zhiyang (Chris) Cheng, PPOL 5205 Data Science III, Georgetown University, Fall 2026</p>
   <nav class="tabs" aria-label="Pages">
     <a href="index.html">Overview</a>
-    <a href="quiz.html">1. Quiz</a>
-    <a href="archive.html" aria-current="page">2. Archive slider</a>
-    <a href="compare.html">3. Comparison</a>
+    <a href="compare.html">1. Comparisons</a>
+    <a href="archive.html" aria-current="page">2. Watchdog slider</a>
+    <a href="quiz.html">3. Quiz</a>
   </nav>
 </header>
 
 <main class="wrap">
-  <h1>2. How many deletions can an archive catch?</h1>
-  <p>Suppose an archive can check and save only a share of new posts. It can pick posts at random, or it can check
+  <h1>2. How many deletions could a watchdog catch?</h1>
+  <p>Suppose a watchdog can check and save only a share of new posts. It can pick posts at random, or it can check
     first the posts a model rates riskiest. Use the slider to set the share. Both ways are tested on
     <span data-fill="testAccounts"></span> accounts the model never saw (<span data-fill="testPosts"></span> posts,
     <span data-fill="testDeleted"></span> of them later deleted one at a time).</p>
   <div class="panel" id="guess">
-    <p>Make a guess before you use the slider. If an archive checks the 5% of posts the model rates riskiest, what share
+    <p>Make a guess before you use the slider. If a watchdog checks the 5% of posts the model rates riskiest, what share
       of the deletions will it find?</p>
     <div class="choices">
       <button class="btn ghost" data-guess="10">About 10%</button>
@@ -58,7 +58,7 @@
   <p class="note">The model is a logistic regression on the post's words (TF-IDF), its links, media and length, and
     the author's party, office, followers and election cycle. Methods and references are on the
     <a href="index.html#methods">overview page</a>.</p>
-  <p class="next"><a href="compare.html">Next: 3. What kinds of posts do politicians remove?</a></p>
+  <p class="next"><a href="quiz.html">Next: 3. Which post was deleted?</a></p>
 </main>
 
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>

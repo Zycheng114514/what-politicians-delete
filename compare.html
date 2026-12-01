@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3. What Kinds of Posts Do Politicians Remove? | What Do Politicians Delete?</title>
+<title>1. What Kinds of Posts Do Politicians Remove? | What Do Politicians Delete?</title>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -12,14 +12,14 @@
   <p class="byline">Zhiyang (Chris) Cheng, PPOL 5205 Data Science III, Georgetown University, Fall 2026</p>
   <nav class="tabs" aria-label="Pages">
     <a href="index.html">Overview</a>
-    <a href="quiz.html">1. Quiz</a>
-    <a href="archive.html">2. Archive slider</a>
-    <a href="compare.html" aria-current="page">3. Comparison</a>
+    <a href="compare.html" aria-current="page">1. Comparisons</a>
+    <a href="archive.html">2. Watchdog slider</a>
+    <a href="quiz.html">3. Quiz</a>
   </nav>
 </header>
 
 <main class="wrap">
-  <h1>3. What kinds of posts do politicians remove?</h1>
+  <h1>1. What kinds of posts do politicians remove?</h1>
   <p>Each dot compares how common a kind of post is among deleted posts and among kept posts. A value of 1 means no
     difference, and a value above 1 means the kind is more common among deleted posts. The line around each dot is a
     95% interval: the range the value would likely fall in with a different set of politicians, found by resampling
@@ -31,11 +31,13 @@
     <button data-view="within" aria-pressed="false">Same politician, same month</button>
     <button data-view="stm" aria-pressed="false">Topic model</button>
   </div>
+  <button class="btn ghost" id="contested-btn" aria-pressed="false">Highlight contested issues</button>
   <p class="caption" id="compare-caption" aria-live="polite"></p>
   <div class="panel">
     <h3 class="panel-title" id="compare-chart-title"></h3>
     <ul class="legend" id="compare-legend"></ul>
-    <p class="note">Click a row to highlight it. The highlight stays when you switch comparisons.</p>
+    <p class="note">Click a row to highlight it, or use the button above to highlight all contested issues. The
+      highlight stays when you switch comparisons.</p>
     <div class="chart" id="compare-chart"></div>
     <details>
       <summary>Show the numbers</summary>
@@ -43,7 +45,7 @@
     </details>
   </div>
   <p class="note">Methods and references are on the <a href="index.html#methods">overview page</a>.</p>
-  <p class="next"><a href="index.html#archive">Back to the overview: what politicians remove</a></p>
+  <p class="next"><a href="archive.html">Next: 2. How many deletions could a watchdog catch?</a></p>
 </main>
 
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>

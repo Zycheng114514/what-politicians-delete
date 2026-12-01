@@ -14,6 +14,8 @@ const groups = Object.fromEntries(SITE_DATA.wipe_groups.map(g => [g.group, g]));
 const gains = SITE_DATA.gains;
 const at5 = gains.reviewed.indexOf(5);
 const topic = name => STM_DATA.topics.find(t => t.name === name);
+const ratio = name => topic(name).ratio.toFixed(2);
+const months = Object.fromEntries(SITE_DATA.monthly.map(d => [d.month, d]));
 
 const facts = {
   posts: comma(SITE_DATA.summary.posts),
@@ -36,7 +38,21 @@ const facts = {
   pairN: comma(SITE_DATA.pairs.deleted_posts),
   pairText: Math.round(SITE_DATA.pairs.score_text),
   pairMeta: Math.round(SITE_DATA.pairs.score_meta),
-  townHalls: topic("Town halls and live events").ratio.toFixed(2),
+  townHalls: ratio("Town halls and live events"),
+  rCasual: ratio("Casual remarks"),
+  rEndorse: ratio("Endorsements and party"),
+  rAbortion: ratio("Rights, abortion and the courts"),
+  rIsrael: ratio("Israel, Gaza and Ukraine"),
+  rTrump: ratio("Trump, Biden and Harris"),
+  rBorder: ratio("Border and immigration"),
+  rMedia: ratio("Media appearances and investigations"),
+  rPrices: ratio("Prices and inflation"),
+  rVeterans: ratio("Veterans and commemorations"),
+  rHoliday: ratio("Holiday and religious greetings"),
+  novRate: months["2024-11"].rate.toFixed(1),
+  novAccounts: comma(months["2024-11"].accounts),
+  junDeleted: comma(months["2026-06"].deleted),
+  junTop: comma(months["2026-06"].top_account),
   stmK: STM_DATA.k,
   matchedDeleted: comma(SITE_DATA.matched.deleted),
   matchedKept: comma(SITE_DATA.matched.kept),
@@ -180,6 +196,75 @@ function drawWipeGroups() {
                    { text: `${comma(d.wiped)} of ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
     host.append(row);
   }
+}
+
+// ---------- overview: share of posts deleted one at a time, by month posted ----------
+
+const monthName = d3.utcFormat("%b %Y");
+
+function drawMonthly() {
+  const host = document.getElementById("monthly-chart");
+  const data = SITE_DATA.monthly.map(d => ({ ...d, date: new Date(`${d.month}-01T00:00:00Z`) }));
+  const width = Math.max(host.clientWidth, 280);
+  const narrow = width < 560;
+  const height = Math.round(Math.max(240, Math.min(320, width * 0.5)));
+  const m = { top: 34, right: 16, bottom: 44, left: 44 };
+  const x = d3.scaleUtc(d3.extent(data, d => d.date), [m.left, width - m.right]);
+  const y = d3.scaleLinear([0, 1.5], [height - m.bottom, m.top]);
+  const at = month => data.find(d => d.month === month);
+
+  const svg = d3.create("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
+    .attr("aria-label", "Share of posts later deleted one at a time, by month posted");
+  svg.append("g").attr("class", "grid").selectAll("line").data([0.5, 1, 1.5]).join("line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y).attr("y2", y);
+  svg.append("line").attr("class", "axis-line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0));
+  svg.append("g").selectAll("text").data([0, 0.5, 1, 1.5]).join("text")
+    .attr("x", m.left - 8).attr("y", y).attr("dy", "0.32em").attr("text-anchor", "end").text(d => `${d}%`);
+  svg.append("g").selectAll("text").data(x.ticks(d3.utcMonth.every(narrow ? 12 : 6))).join("text")
+    .attr("x", x).attr("y", height - m.bottom + 18).attr("text-anchor", "middle").text(monthName);
+  svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 6)
+    .attr("text-anchor", "middle").text("Month the post was published");
+  svg.append("text").attr("x", m.left - 36).attr("y", 12).text("Share of posts later deleted one at a time");
+
+  // from January 2025 only the 2026 roster is collected (sitting members and 2026 candidates)
+  const split = x(new Date("2025-01-01T00:00:00Z"));
+  svg.append("line").attr("class", "marker").style("stroke-dasharray", "3 3").style("opacity", 0.6)
+    .attr("x1", split).attr("x2", split).attr("y1", y(0)).attr("y2", m.top);
+  svg.append("text").attr("class", "chart-note").attr("x", split + 6).attr("y", m.top + 10)
+    .text(narrow ? "2025 on: 2026 roster only" : "From 2025: sitting members and 2026 candidates only");
+
+  svg.append("path").attr("d", d3.line().x(d => x(d.date)).y(d => y(d.rate))(data))
+    .style("fill", "none").style("stroke", "var(--s2)").style("stroke-width", 2).style("stroke-linejoin", "round");
+
+  // label the election month and the month driven by one account
+  for (const [month, text, anchor] of [["2024-11", "Election month", "end"], ["2026-06", "Mostly one account", "end"]]) {
+    const d = at(month);
+    svg.append("circle").attr("cx", x(d.date)).attr("cy", y(d.rate)).attr("r", 4)
+      .style("fill", "var(--s2)").style("stroke", "var(--card)").style("stroke-width", 2);
+    svg.append("text").attr("class", "chart-note").attr("x", x(d.date) - 8).attr("y", y(d.rate) - 8)
+      .attr("text-anchor", anchor).text(text);
+  }
+
+  // crosshair and tooltip for every month
+  const hover = svg.append("line").attr("class", "marker").attr("y1", y(0)).attr("y2", m.top)
+    .attr("visibility", "hidden");
+  svg.append("rect").attr("x", m.left).attr("y", m.top).attr("width", width - m.left - m.right)
+    .attr("height", height - m.top - m.bottom).style("fill", "transparent")
+    .on("pointermove", event => {
+      const when = x.invert(d3.pointer(event)[0]);
+      const d = d3.least(data, d => Math.abs(d.date - when));
+      hover.attr("x1", x(d.date)).attr("x2", x(d.date)).attr("visibility", "visible");
+      showTooltip(event, [{ text: monthName(d.date), muted: true },
+        { text: `${d.rate.toFixed(2)}% of ${comma(d.posts)} posts later deleted`, strong: true },
+        { text: `${comma(d.deleted)} deleted posts from ${comma(d.accounts)} accounts, ` +
+                `at most ${comma(d.top_account)} from one account`, muted: true }]);
+    })
+    .on("pointerleave", () => { hover.attr("visibility", "hidden"); hideTooltip(); });
+
+  host.replaceChildren(svg.node());
+  fillTable("monthly-table", ["Month", "Posts", "Deleted", "Share (%)", "Accounts", "Most from one"], data.map(d => [monthName(d.date), comma(d.posts), comma(d.deleted),
+    d.rate.toFixed(2), comma(d.accounts), comma(d.top_account)]));
 }
 
 // ---------- quiz page ----------
@@ -430,10 +515,16 @@ function drawGains() {
 
 let compareView = "pooled";
 let compareChart = null;
-let pinned = "Voting and elections";   // highlighted row; a click on another row moves the highlight
+// rows with a gray band: one row the visitor clicked, or all contested issues at once
+let highlighted = new Set(["Voting and elections"]);
 
-function markPinned() {
-  d3.selectAll("#compare-chart g.row").classed("pinned", d => d.name === pinned);
+// topics and K-means groups on contested political issues
+const CONTESTED = new Set(["Rights, abortion and the courts", "Israel, Gaza and Ukraine", "Trump, Biden and Harris",
+  "Border and immigration", "Media appearances and investigations", "Trump and his administration",
+  "Biden administration and the border"]);
+
+function markHighlighted(host, names) {
+  d3.select(host).selectAll("g.row").classed("pinned", d => names.has(d.name));
 }
 
 function compareRows(view) {
@@ -499,10 +590,18 @@ function setupCompare() {
         b.setAttribute("aria-pressed", b === button);
       }
       const sameRows = before !== "stm" && compareView !== "stm";
-      if (sameRows) compareChart.update(compareRows(compareView), reduceMotion ? 0 : 750); else drawCompare();
+      if (sameRows) compareChart.update(compareRows(compareView), reduceMotion ? 0 : 750, compareView === "within");
+      else drawCompare();
       updateCompareText();
     });
   }
+  const contested = document.getElementById("contested-btn");
+  contested.addEventListener("click", () => {
+    const on = contested.getAttribute("aria-pressed") !== "true";
+    contested.setAttribute("aria-pressed", on);
+    highlighted = on ? new Set(CONTESTED) : new Set(["Voting and elections"]);
+    markHighlighted(document.getElementById("compare-chart"), highlighted);
+  });
   drawCompare();
   updateCompareText();
 }
@@ -517,7 +616,33 @@ function updateCompareText() {
 
 function drawCompare() {
   const host = document.getElementById("compare-chart");
-  const rows = compareRows(compareView);
+  compareChart = dotChart(host, compareRows(compareView), {
+    ghosts: compareView === "within",
+    onPick: d => {
+      highlighted = new Set([d.name]);
+      document.getElementById("contested-btn").setAttribute("aria-pressed", "false");
+      markHighlighted(host, highlighted);
+    },
+  });
+  markHighlighted(host, highlighted);
+}
+
+// ---------- overview: topics, same politician and month, contested issues shaded ----------
+
+function drawTopics() {
+  const host = document.getElementById("topics-chart");
+  const rows = compareRows("stm");
+  dotChart(host, rows);
+  markHighlighted(host, CONTESTED);
+  fillTable("topics-table", ["Topic", "Deleted / kept", "95% interval"],
+    rows.map(r => [r.name, r.ratio.toFixed(2), `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
+}
+
+// ---------- dot chart: share among deleted posts ÷ share among kept posts, with a 95% interval per row ----------
+
+// rows: [{key, name, ratio, low, high, pooled, detail, words}]; ghosts: hollow circles at the pooled values;
+// onPick: called with a row when the visitor clicks it (no click target without it)
+function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
   const width = Math.max(host.clientWidth, 280);
   const narrow = width < 560;   // on phones the label sits above its row
   const rowHeight = narrow ? 42 : rows.length > 12 ? 24 : 32;
@@ -541,8 +666,8 @@ function drawCompare() {
     .text(narrow ? "Share deleted ÷ share kept (log scale)" :
                    "Share among deleted posts ÷ share among kept posts (log scale)");
 
-  const rowGroups = svg.append("g").selectAll("g").data(rows, d => d.key).join("g").attr("class", "row")
-    .attr("transform", (d, i) => `translate(0,${m.top + i * rowHeight})`);
+  const rowGroups = svg.append("g").selectAll("g").data(rows.map(r => ({ ...r })), d => d.key).join("g")
+    .attr("class", "row").attr("transform", (d, i) => `translate(0,${m.top + i * rowHeight})`);
   rowGroups.append("rect").attr("class", "pin-bg").attr("x", 0).attr("width", width).attr("height", rowHeight)
     .attr("rx", 4);
   rowGroups.append("text").attr("class", "row-label")
@@ -554,38 +679,41 @@ function drawCompare() {
     .style("fill", "none").style("stroke", "var(--muted)").style("stroke-width", 1.5);
   rowGroups.append("circle").attr("class", "dot").attr("cy", lineY).attr("r", 5)
     .style("stroke", "var(--card)").style("stroke-width", 2);
-  // the whole row is the hover, click and keyboard target
-  const pin = d => { pinned = d.name; markPinned(); };
-  rowGroups.append("rect").attr("x", 0).attr("width", width).attr("height", rowHeight)
-    .style("fill", "transparent").style("cursor", "pointer").attr("tabindex", 0)
+  // the whole row is the hover target, and the click and keyboard target when onPick is given
+  const target = rowGroups.append("rect").attr("x", 0).attr("width", width).attr("height", rowHeight)
+    .style("fill", "transparent").attr("tabindex", 0)
     .on("pointermove focus", (event, d) => showTooltip(event, [
       { text: `${d.ratio.toFixed(2)}× as common among deleted posts`, strong: true },
       { text: `95% interval ${d.low.toFixed(2)} to ${d.high.toFixed(2)}`, muted: true },
       { text: d.name }, { text: d.detail, muted: true }, { text: d.words, muted: true }]))
-    .on("pointerleave blur", hideTooltip)
-    .on("click", (event, d) => pin(d))
-    .on("keydown", (event, d) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pin(d); } });
+    .on("pointerleave blur", hideTooltip);
+  if (onPick) {
+    target.style("cursor", "pointer").on("click", (event, d) => onPick(d))
+      .on("keydown", (event, d) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onPick(d); } });
+  }
 
-  function update(newRows, duration) {
+  function update(newRows, duration, showGhosts) {
     const byKey = new Map(newRows.map(r => [r.key, r]));
     rowGroups.each(function (d) { Object.assign(d, byKey.get(d.key)); });
     const t = svg.transition().duration(duration).ease(d3.easeCubicInOut);
     rowGroups.select(".ci").transition(t).attr("x1", d => x(d.low)).attr("x2", d => x(d.high))
       .style("stroke", direction);
     rowGroups.select(".ghost").transition(t).attr("cx", d => x(d.pooled ?? d.ratio))
-      .style("opacity", compareView === "within" ? 1 : 0);
+      .style("opacity", showGhosts ? 1 : 0);
     rowGroups.select(".dot").transition(t).attr("cx", d => x(d.ratio)).style("fill", direction);
   }
-  update(rows, 0);
+  update(rows, 0, ghosts);
   host.replaceChildren(svg.node());
-  compareChart = { update };
-  markPinned();
+  return { update };
 }
 
 // ---------- start: each page runs only the parts it has ----------
 
 const has = id => document.getElementById(id) !== null;
 if (has("kinds-bar")) { drawKinds(); drawWipeGroups(); }
+if (has("monthly-chart")) drawMonthly();
+if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
+  [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey"); drawTopics(); }
 if (has("quiz-panel")) setupQuiz();
 if (has("gains-chart")) setupArchivist();
 if (has("compare-chart")) setupCompare();
@@ -595,6 +723,8 @@ window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     if (has("kinds-bar")) fitKindLabels();
+    if (has("monthly-chart")) drawMonthly();
+    if (has("topics-chart")) drawTopics();
     if (has("gains-chart")) {
       drawGains();
       updateArchivist(+document.getElementById("review-share").value);

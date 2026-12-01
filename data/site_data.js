@@ -50,6 +50,312 @@ const SITE_DATA = {
    "name": "Sitting members of Congress"
   }
  ],
+ "monthly": [
+  {
+   "month": "2023-09",
+   "posts": 34764,
+   "deleted": 131,
+   "rate": 0.377,
+   "accounts": 91,
+   "top_account": 6
+  },
+  {
+   "month": "2023-10",
+   "posts": 36189,
+   "deleted": 170,
+   "rate": 0.47,
+   "accounts": 107,
+   "top_account": 9
+  },
+  {
+   "month": "2023-11",
+   "posts": 34189,
+   "deleted": 136,
+   "rate": 0.398,
+   "accounts": 96,
+   "top_account": 8
+  },
+  {
+   "month": "2023-12",
+   "posts": 30852,
+   "deleted": 147,
+   "rate": 0.476,
+   "accounts": 97,
+   "top_account": 8
+  },
+  {
+   "month": "2024-01",
+   "posts": 37591,
+   "deleted": 179,
+   "rate": 0.476,
+   "accounts": 105,
+   "top_account": 10
+  },
+  {
+   "month": "2024-02",
+   "posts": 39337,
+   "deleted": 209,
+   "rate": 0.531,
+   "accounts": 125,
+   "top_account": 22
+  },
+  {
+   "month": "2024-03",
+   "posts": 45209,
+   "deleted": 254,
+   "rate": 0.562,
+   "accounts": 131,
+   "top_account": 27
+  },
+  {
+   "month": "2024-04",
+   "posts": 40780,
+   "deleted": 238,
+   "rate": 0.584,
+   "accounts": 143,
+   "top_account": 12
+  },
+  {
+   "month": "2024-05",
+   "posts": 45316,
+   "deleted": 260,
+   "rate": 0.574,
+   "accounts": 147,
+   "top_account": 19
+  },
+  {
+   "month": "2024-06",
+   "posts": 43679,
+   "deleted": 228,
+   "rate": 0.522,
+   "accounts": 141,
+   "top_account": 12
+  },
+  {
+   "month": "2024-07",
+   "posts": 50349,
+   "deleted": 412,
+   "rate": 0.818,
+   "accounts": 172,
+   "top_account": 32
+  },
+  {
+   "month": "2024-08",
+   "posts": 47639,
+   "deleted": 353,
+   "rate": 0.741,
+   "accounts": 186,
+   "top_account": 11
+  },
+  {
+   "month": "2024-09",
+   "posts": 49972,
+   "deleted": 372,
+   "rate": 0.744,
+   "accounts": 196,
+   "top_account": 34
+  },
+  {
+   "month": "2024-10",
+   "posts": 60194,
+   "deleted": 326,
+   "rate": 0.542,
+   "accounts": 183,
+   "top_account": 29
+  },
+  {
+   "month": "2024-11",
+   "posts": 39658,
+   "deleted": 400,
+   "rate": 1.009,
+   "accounts": 186,
+   "top_account": 49
+  },
+  {
+   "month": "2024-12",
+   "posts": 28774,
+   "deleted": 217,
+   "rate": 0.754,
+   "accounts": 98,
+   "top_account": 36
+  },
+  {
+   "month": "2025-01",
+   "posts": 14760,
+   "deleted": 44,
+   "rate": 0.298,
+   "accounts": 36,
+   "top_account": 3
+  },
+  {
+   "month": "2025-02",
+   "posts": 14138,
+   "deleted": 87,
+   "rate": 0.615,
+   "accounts": 49,
+   "top_account": 11
+  },
+  {
+   "month": "2025-03",
+   "posts": 15406,
+   "deleted": 101,
+   "rate": 0.656,
+   "accounts": 54,
+   "top_account": 22
+  },
+  {
+   "month": "2025-04",
+   "posts": 14424,
+   "deleted": 78,
+   "rate": 0.541,
+   "accounts": 32,
+   "top_account": 28
+  },
+  {
+   "month": "2025-05",
+   "posts": 15667,
+   "deleted": 100,
+   "rate": 0.638,
+   "accounts": 51,
+   "top_account": 25
+  },
+  {
+   "month": "2025-06",
+   "posts": 16321,
+   "deleted": 110,
+   "rate": 0.674,
+   "accounts": 43,
+   "top_account": 33
+  },
+  {
+   "month": "2025-07",
+   "posts": 15933,
+   "deleted": 68,
+   "rate": 0.427,
+   "accounts": 38,
+   "top_account": 18
+  },
+  {
+   "month": "2025-08",
+   "posts": 13772,
+   "deleted": 61,
+   "rate": 0.443,
+   "accounts": 37,
+   "top_account": 14
+  },
+  {
+   "month": "2025-09",
+   "posts": 17143,
+   "deleted": 127,
+   "rate": 0.741,
+   "accounts": 53,
+   "top_account": 44
+  },
+  {
+   "month": "2025-10",
+   "posts": 18426,
+   "deleted": 124,
+   "rate": 0.673,
+   "accounts": 61,
+   "top_account": 14
+  },
+  {
+   "month": "2025-11",
+   "posts": 15314,
+   "deleted": 97,
+   "rate": 0.633,
+   "accounts": 56,
+   "top_account": 20
+  },
+  {
+   "month": "2025-12",
+   "posts": 14114,
+   "deleted": 56,
+   "rate": 0.397,
+   "accounts": 43,
+   "top_account": 6
+  },
+  {
+   "month": "2026-01",
+   "posts": 17056,
+   "deleted": 74,
+   "rate": 0.434,
+   "accounts": 47,
+   "top_account": 13
+  },
+  {
+   "month": "2026-02",
+   "posts": 18585,
+   "deleted": 89,
+   "rate": 0.479,
+   "accounts": 56,
+   "top_account": 6
+  },
+  {
+   "month": "2026-03",
+   "posts": 19660,
+   "deleted": 87,
+   "rate": 0.443,
+   "accounts": 58,
+   "top_account": 7
+  },
+  {
+   "month": "2026-04",
+   "posts": 19276,
+   "deleted": 102,
+   "rate": 0.529,
+   "accounts": 68,
+   "top_account": 9
+  },
+  {
+   "month": "2026-05",
+   "posts": 20202,
+   "deleted": 126,
+   "rate": 0.624,
+   "accounts": 78,
+   "top_account": 12
+  },
+  {
+   "month": "2026-06",
+   "posts": 21283,
+   "deleted": 269,
+   "rate": 1.264,
+   "accounts": 83,
+   "top_account": 157
+  },
+  {
+   "month": "2026-07",
+   "posts": 21426,
+   "deleted": 207,
+   "rate": 0.966,
+   "accounts": 121,
+   "top_account": 29
+  },
+  {
+   "month": "2026-08",
+   "posts": 21272,
+   "deleted": 184,
+   "rate": 0.865,
+   "accounts": 101,
+   "top_account": 42
+  },
+  {
+   "month": "2026-09",
+   "posts": 23276,
+   "deleted": 127,
+   "rate": 0.546,
+   "accounts": 88,
+   "top_account": 17
+  },
+  {
+   "month": "2026-10",
+   "posts": 11549,
+   "deleted": 59,
+   "rate": 0.511,
+   "accounts": 50,
+   "top_account": 3
+  }
+ ],
  "gains": {
   "test_posts": 270013,
   "test_deleted": 1550,
