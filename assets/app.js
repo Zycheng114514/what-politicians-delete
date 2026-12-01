@@ -4,7 +4,7 @@
 const comma = d3.format(",");
 const tooltip = document.getElementById("tooltip");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const colors = { model: "var(--s1)", meta: "var(--s2)", random: "var(--neutral)",
+const colors = { model: "var(--s1)", meta: "var(--s2)", random: "var(--neutral)", you: "var(--s2)",
                  more: "var(--more)", less: "var(--less)", same: "var(--neutral)" };
 
 // ---------- numbers used in the text: every <span data-fill="name"> gets facts[name] ----------
@@ -152,20 +152,29 @@ function fitKindLabels() {
   }
 }
 
+// one row of a horizontal bar list: label, bar, value and a muted count (width in % of the track)
+function barRow(label, width, value, count, color) {
+  const row = document.createElement("div");
+  row.className = "bar-row";
+  row.innerHTML = '<span class="bar-label"></span>' +
+                  '<span class="bar-track"><span class="bar"></span><span class="bar-value"></span>' +
+                  '<span class="bar-count"></span></span>';
+  row.querySelector(".bar-label").textContent = label;
+  row.querySelector(".bar").style.width = `${width}%`;
+  if (color) row.querySelector(".bar").style.background = color;
+  row.querySelector(".bar-value").textContent = value;
+  row.querySelector(".bar-count").textContent = count;
+  return row;
+}
+
 function drawWipeGroups() {
   const host = document.getElementById("wipe-bars");
   const largest = d3.max(SITE_DATA.wipe_groups, d => d.share);
   for (const d of SITE_DATA.wipe_groups) {
-    const row = document.createElement("div");
-    row.className = "bar-row";
+    // 70% of the track at most, so the value fits after the longest bar
+    const row = barRow(d.name, 70 * d.share / largest, `${d.share.toFixed(1)}%`,
+                       `${comma(d.wiped)} of ${comma(d.accounts)}`);
     row.tabIndex = 0;
-    row.innerHTML = '<span class="bar-label"></span>' +
-                    '<span class="bar-track"><span class="bar"></span><span class="bar-value"></span>' +
-                    '<span class="bar-count"></span></span>';
-    row.querySelector(".bar-label").textContent = d.name;
-    row.querySelector(".bar").style.width = `${70 * d.share / largest}%`;   // room left for the value
-    row.querySelector(".bar-value").textContent = `${d.share.toFixed(1)}%`;
-    row.querySelector(".bar-count").textContent = `${comma(d.wiped)} of ${comma(d.accounts)}`;
     row.setAttribute("aria-label", `${d.name}: ${d.share}%, ${d.wiped} of ${comma(d.accounts)} accounts`);
     hoverTip(row, [{ text: `${d.share.toFixed(1)}% deleted more than half of their posts`, strong: true },
                    { text: `${comma(d.wiped)} of ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
@@ -251,11 +260,20 @@ function setupQuiz() {
     next.focus();
   }
 
+  // your score next to the model's on the same pairs, the model on all held-out pairs, and a coin flip
   function finish() {
     document.getElementById("quiz-play").hidden = true;
     document.getElementById("quiz-end").hidden = false;
-    document.getElementById("end-you").textContent = `${you}/${QUIZ.length}`;
-    document.getElementById("end-model").textContent = `${model}/${QUIZ.length}`;
+    const n = QUIZ.length;
+    const rows = [
+      ["You, these 10 pairs", 100 * you / n, `${you} of ${n}`, colors.you],
+      ["Model, these 10 pairs", 100 * model / n, `${model} of ${n}`, colors.model],
+      [`Model, ${facts.pairN} pairs from new accounts`, SITE_DATA.pairs.score_text, "", colors.model],
+      ["Coin flip", 50, "", colors.random],
+    ];
+    const host = document.getElementById("quiz-bars");
+    host.replaceChildren(...rows.map(([label, share, count, color]) =>
+      barRow(label, 0.7 * share, `${Math.round(share)}%`, count, color)));
   }
 
   for (const side of ["a", "b"]) cards[side].addEventListener("click", () => choose(side));
@@ -298,6 +316,24 @@ function setupArchivist() {
   slider.addEventListener("input", () => updateArchivist(+slider.value));
   drawGains();
   updateArchivist(+slider.value);
+  setupGuess();
+}
+
+// the slider and chart stay hidden until the visitor guesses what the model finds at 5%
+function setupGuess() {
+  const buttons = document.querySelectorAll("#guess button");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      buttons.forEach(b => { b.disabled = true; });
+      button.classList.add("chosen");
+      document.getElementById("guess-result").textContent =
+        `You guessed about ${button.dataset.guess}%. The model finds ${facts.top5}%, and random checks find 5%. ` +
+        `Move the slider below to try other shares.`;
+      document.getElementById("archive-results").hidden = false;
+      drawGains();   // the chart was drawn while hidden, so draw it again at its real width
+      updateArchivist(+document.getElementById("review-share").value);
+    });
+  }
 }
 
 function updateArchivist(share) {
@@ -394,6 +430,11 @@ function drawGains() {
 
 let compareView = "pooled";
 let compareChart = null;
+let pinned = "Voting and elections";   // highlighted row; a click on another row moves the highlight
+
+function markPinned() {
+  d3.selectAll("#compare-chart g.row").classed("pinned", d => d.name === pinned);
+}
 
 function compareRows(view) {
   if (view === "stm") {
@@ -498,8 +539,10 @@ function drawCompare() {
     .text(narrow ? "Share deleted ÷ share kept (log scale)" :
                    "Share among deleted posts ÷ share among kept posts (log scale)");
 
-  const rowGroups = svg.append("g").selectAll("g").data(rows, d => d.key).join("g")
+  const rowGroups = svg.append("g").selectAll("g").data(rows, d => d.key).join("g").attr("class", "row")
     .attr("transform", (d, i) => `translate(0,${m.top + i * rowHeight})`);
+  rowGroups.append("rect").attr("class", "pin-bg").attr("x", 0).attr("width", width).attr("height", rowHeight)
+    .attr("rx", 4);
   rowGroups.append("text").attr("class", "row-label")
     .attr("x", narrow ? m.left : m.left - 12).attr("y", narrow ? 13 : rowHeight / 2).attr("dy", "0.32em")
     .attr("text-anchor", narrow ? "start" : "end").text(d => d.name);
@@ -509,14 +552,17 @@ function drawCompare() {
     .style("fill", "none").style("stroke", "var(--muted)").style("stroke-width", 1.5);
   rowGroups.append("circle").attr("class", "dot").attr("cy", lineY).attr("r", 5)
     .style("stroke", "var(--card)").style("stroke-width", 2);
-  // the whole row is the hover and keyboard target
+  // the whole row is the hover, click and keyboard target
+  const pin = d => { pinned = d.name; markPinned(); };
   rowGroups.append("rect").attr("x", 0).attr("width", width).attr("height", rowHeight)
-    .style("fill", "transparent").attr("tabindex", 0)
+    .style("fill", "transparent").style("cursor", "pointer").attr("tabindex", 0)
     .on("pointermove focus", (event, d) => showTooltip(event, [
       { text: `${d.ratio.toFixed(2)}× as common among deleted posts`, strong: true },
       { text: `95% interval ${d.low.toFixed(2)} to ${d.high.toFixed(2)}`, muted: true },
       { text: d.name }, { text: d.detail, muted: true }, { text: d.words, muted: true }]))
-    .on("pointerleave blur", hideTooltip);
+    .on("pointerleave blur", hideTooltip)
+    .on("click", (event, d) => pin(d))
+    .on("keydown", (event, d) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pin(d); } });
 
   function update(newRows, duration) {
     const byKey = new Map(newRows.map(r => [r.key, r]));
@@ -531,6 +577,7 @@ function drawCompare() {
   update(rows, 0);
   host.replaceChildren(svg.node());
   compareChart = { update };
+  markPinned();
 }
 
 // ---------- start: each page runs only the parts it has ----------

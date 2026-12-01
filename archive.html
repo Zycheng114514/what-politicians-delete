@@ -24,6 +24,18 @@
     first the posts a model rates riskiest. Use the slider to set the share. Both ways are tested on
     <span data-fill="testAccounts"></span> accounts the model never saw (<span data-fill="testPosts"></span> posts,
     <span data-fill="testDeleted"></span> of them later deleted one at a time).</p>
+  <div class="panel" id="guess">
+    <p>Make a guess before you use the slider. If an archive checks the 5% of posts the model rates riskiest, what share
+      of the deletions will it find?</p>
+    <div class="choices">
+      <button class="btn ghost" data-guess="10">About 10%</button>
+      <button class="btn ghost" data-guess="20">About 20%</button>
+      <button class="btn ghost" data-guess="50">About 50%</button>
+      <button class="btn ghost" data-guess="80">About 80%</button>
+    </div>
+    <p class="guess-result" id="guess-result" aria-live="polite"></p>
+  </div>
+  <div id="archive-results" hidden>
   <div class="panel">
     <h3 class="panel-title">Deletions found, by share of posts checked</h3>
     <div class="control">
@@ -42,6 +54,7 @@
   <p>At 5%, the model finds <span data-fill="top5"></span>% of deletions, about <span data-fill="top5Times"></span>
     times as many as random checks, but it still misses most of them. The words of the post add little. Without them
     the model finds <span data-fill="top5Meta"></span>%.</p>
+  </div>
   <p class="note">The model is a logistic regression on the post's words (TF-IDF), its links, media and length, and
     the author's party, office, followers and election cycle. Methods and references are on the
     <a href="index.html#methods">overview page</a>.</p>

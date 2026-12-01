@@ -169,8 +169,7 @@ p { margin: 0 0 14px; }
 }
 .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .btn.ghost { color: var(--ink); background: transparent; border: 1px solid var(--border); }
-.quiz-end .big { font-size: 40px; font-weight: 600; line-height: 1.1; }
-.quiz-end .vs { display: flex; gap: 32px; margin: 8px 0 16px; }
+.quiz-end .bars { margin-bottom: 14px; }
 
 /* archive page: slider */
 .control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; }
@@ -192,6 +191,18 @@ input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--s1); }
   box-shadow: 0 0 0 1px var(--border); }
 .toggle button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .caption { min-height: 4.8em; }
+.chart .pin-bg { fill: transparent; }
+.chart .row.pinned .pin-bg { fill: var(--grid); }
+.chart .row.pinned .row-label { font-weight: 700; stroke: var(--grid); }
+
+/* archive page: guess before the slider */
+#guess p { margin-bottom: 10px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.btn:disabled { cursor: default; }
+.btn.ghost.chosen { background: var(--s1); border-color: var(--s1); color: #ffffff; }
+.choices .btn:disabled:not(.chosen) { opacity: 0.5; }
+.guess-result { font-weight: 600; margin: 0; }
+.guess-result:empty { display: none; }
 
 /* charts */
 .chart { width: 100%; }
