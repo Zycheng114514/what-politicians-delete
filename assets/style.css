@@ -97,6 +97,15 @@ p { margin: 0 0 10px; }
 .panel-body { padding: 12px 16px 16px; }
 .panel-body > :last-child { margin-bottom: 0; }
 .panel h3 { font-size: 14px; font-weight: 650; margin: 14px 0 4px; }
+/* the methods page reads as a short report: one column of sections, text at reading width */
+.report { max-width: 940px; margin: 0 auto; }
+.report ol, .report ul { margin: 0 0 10px; padding-left: 22px; }
+.report li { margin-bottom: 7px; }
+.report table.plain { margin: 4px 0 12px; }
+.report table.plain td { vertical-align: top; padding-right: 14px; }
+.tabletitle { font-size: 14px; font-weight: 650; margin: 12px 0 2px; }
+.eq { display: block; text-align: center; font: 17px/1.6 "STIX Two Text", Cambria, Georgia, "Times New Roman", serif;
+  margin: 8px 0 10px; overflow-x: auto; }
 .refs p { padding-left: 2em; text-indent: -2em; }
 .refs a { overflow-wrap: anywhere; }
 
