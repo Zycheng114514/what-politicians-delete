@@ -34,14 +34,6 @@ nav a { color: #cfd6e0; text-decoration: none; font-size: 14px; font-weight: 500
 nav a:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
 nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 650; }
 
-/* the filter sits under the top bar and stays in view with it */
-.filterbar { background: #fff; border-bottom: 1px solid var(--line); }
-.filterbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-top: 8px;
-  padding-bottom: 8px; }
-.filterbar label { font-weight: 650; }
-select { font: inherit; color: var(--text); background: #fff; border: 1px solid #c3cad4; border-radius: 6px;
-  padding: 5px 8px; max-width: 100%; }
-
 /* page frame */
 main.wrap { padding-top: 18px; padding-bottom: 44px; }
 .page-title { font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 14px; }
@@ -94,7 +86,7 @@ p { margin: 0 0 10px; }
 .layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; min-width: 0; margin: 0;
   box-shadow: 0 1px 2px rgba(20, 30, 45, 0.04);
-  scroll-margin-top: 158px; }   /* a link to a card stops below the top bar and the filter */
+  scroll-margin-top: 110px; }   /* a link to a card stops below the top bar */
 .panel-title { font-size: 15.5px; line-height: 1.35; font-weight: 650; margin: 0; padding: 12px 16px 10px;
   border-bottom: 1px solid #edf0f3; }
 .panel-body { padding: 12px 16px 16px; }

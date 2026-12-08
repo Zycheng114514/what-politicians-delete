@@ -165,25 +165,10 @@ function fillTable(id, header, rows) {
 
 const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.toFixed(2)})`;
 
-// ---------- overview page: filter by role, all posts, kinds of deletion ----------
+// ---------- overview page: all posts, kinds of deletion ----------
 
-let role = "all";   // the group of politicians chosen in the filter
-// how each group is named inside a sentence
-const roleWords = { all: "all politicians", sitting: "sitting members of Congress",
-                    cand2026: "2026 candidates who are not in Congress",
-                    cand2024: "2024 candidates who are not in Congress and not running in 2026" };
 const share = (n, total, digits = 1) => `${(100 * n / total).toFixed(digits)}%`;
 
-function setupRole() {
-  const select = document.getElementById("role");
-  role = select.value;   // a reloaded page can come back with a group already chosen
-  select.addEventListener("change", () => {
-    role = select.value;
-    drawOverview();
-  });
-}
-
-// the parts of the overview that follow the filter
 function drawOverview() {
   drawPosts();
   drawKindsPie();
@@ -193,15 +178,15 @@ function drawOverview() {
 // top of the overview: all posts as one upright bar, split by share into posts deleted by the author (on top) and
 // posts still online
 function drawPosts() {
-  const r = roles[role];
+  const r = roles.all;
   const parts = [
     { name: "Deleted by the author", count: r.deleted, color: "var(--red)" },   // at the top of the bar
     { name: "Still online", count: r.posts - r.deleted, color: "var(--gray)" },
   ];
   document.getElementById("posts-caption").textContent =
-    `${comma(r.posts)} posts from ${comma(r.accounts)} accounts` + (role === "all" ? "" : ` of ${roleWords[role]}`);
+    `${comma(r.posts)} posts from ${comma(r.accounts)} accounts`;
   const bar = document.getElementById("posts-bar");
-  bar.setAttribute("aria-label", `All posts by ${roleWords[role]}: ` +
+  bar.setAttribute("aria-label", "All posts: " +
                    parts.map(p => `${p.name} ${share(p.count, r.posts)}`).join(", "));
   bar.replaceChildren(...parts.map(p => {
     const part = document.createElement("div");
@@ -220,7 +205,7 @@ function drawPosts() {
 // under the bar: the deleted posts as a pie in the middle of the card, by kind of deletion, with the numbers on
 // its two sides
 function drawKindsPie() {
-  const r = roles[role];
+  const r = roles.all;
   const ofDeleted = n => `${Math.round(100 * n / r.deleted)}%`;
   const parts = [
     { name: "Account wipes", count: r.wipe_posts, color: "var(--blue)", side: "right",
@@ -237,7 +222,7 @@ function drawKindsPie() {
   const labelAt = d => d3.arc().innerRadius(0).outerRadius(wide(d) ? radius * 1.25 : radius * 2.3).centroid(d);
 
   const svg = d3.create("svg").attr("viewBox", [-size / 2, -size / 2, size, size]).attr("role", "img")
-    .attr("aria-label", `Deleted posts by ${roleWords[role]}, by kind of deletion: ` +
+    .attr("aria-label", "Deleted posts by kind of deletion: " +
           parts.map(p => `${p.name} ${ofDeleted(p.count)}`).join(", "));
   svg.append("g").selectAll("path").data(slices).join("path").attr("d", arc)
     .style("fill", d => d.data.color).style("stroke", "#fff").style("stroke-width", 2).attr("tabindex", 0)
@@ -354,8 +339,7 @@ const monthDate = month => new Date(`${month}-01T00:00:00Z`);
 
 function drawMonthly() {
   const host = document.getElementById("monthly-chart");
-  const rows = role === "all" ? SITE_DATA.monthly : SITE_DATA.monthly_by_role[role];
-  const data = rows.map(d => ({ ...d, date: monthDate(d.month) }));
+  const data = SITE_DATA.monthly.map(d => ({ ...d, date: monthDate(d.month) }));
   const width = Math.max(host.clientWidth, 280);
   const height = Math.round(Math.max(240, Math.min(320, width * 0.5)));
   const m = { top: 34, right: 16, bottom: 44, left: 44 };
@@ -366,10 +350,9 @@ function drawMonthly() {
   const step = top > 2 ? 1 : 0.5;
   const ticks = d3.range(step, top + 0.01, step);
   const at = month => data.find(d => d.month === month);
-  const highest = d3.greatest(data, d => d.rate);
 
   const svg = d3.create("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
-    .attr("aria-label", `Share of posts later deleted one at a time, by month posted, ${roleWords[role]}`);
+    .attr("aria-label", "Share of posts later deleted one at a time, by month posted");
   svg.append("g").attr("class", "grid").selectAll("line").data(ticks).join("line")
     .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y).attr("y2", y);
   svg.append("line").attr("class", "axis-line")
@@ -382,20 +365,16 @@ function drawMonthly() {
     .attr("text-anchor", "middle").text("Month the post was published");
   svg.append("text").attr("x", m.left - 36).attr("y", 12).text("Share of posts later deleted one at a time");
 
-  if (role === "all") {
-    // from January 2025 only the 2026 roster is collected (sitting members and 2026 candidates)
-    const split = x(monthDate("2025-01"));
-    svg.append("line").attr("class", "marker").style("stroke-dasharray", "3 3").style("opacity", 0.6)
-      .attr("x1", split).attr("x2", split).attr("y1", y(0)).attr("y2", m.top);
-  }
+  // from January 2025 only the 2026 roster is collected (sitting members and 2026 candidates)
+  const split = x(monthDate("2025-01"));
+  svg.append("line").attr("class", "marker").style("stroke-dasharray", "3 3").style("opacity", 0.6)
+    .attr("x1", split).attr("x2", split).attr("y1", y(0)).attr("y2", m.top);
 
   svg.append("path").attr("d", d3.line().x(d => x(d.date)).y(d => y(d.rate))(data))
     .style("fill", "none").style("stroke", "var(--orange)").style("stroke-width", 2).style("stroke-linejoin", "round");
 
-  // for all politicians, label the election month and the month driven by one account; otherwise mark the highest month
-  const notes = role === "all" ? [["2024-11", "Election month"], ["2026-06", "Mostly one account"]]
-                               : [[highest.month, ""]];
-  for (const [month, text] of notes) {
+  // label the election month and the month driven by one account
+  for (const [month, text] of [["2024-11", "Election month"], ["2026-06", "Mostly one account"]]) {
     const d = at(month);
     svg.append("circle").attr("cx", x(d.date)).attr("cy", y(d.rate)).attr("r", 4)
       .style("fill", "var(--orange)").style("stroke", "#fff").style("stroke-width", 2);
@@ -422,19 +401,15 @@ function drawMonthly() {
   fillTable("monthly-table", ["Month", "Posts", "Deleted", "Share (%)", "Accounts", "Most from one"], data.map(d => [monthName(d.date), comma(d.posts), comma(d.deleted),
     d.rate.toFixed(2), comma(d.accounts), comma(d.top_account)]));
 
-  const recent = "Posts from 2026 had less time to be deleted before the October 2026 check.";
-  document.getElementById("monthly-note").textContent = "Corrections and account wipes are left out. " +
-    (role === "all" ? `From January 2025 (dashed line) the data covers sitting members and 2026 candidates only. ${recent}` :
-     role === "cand2024" ? "Posts by these candidates were collected through December 2024." : recent);
+  document.getElementById("monthly-note").textContent = "Corrections and account wipes are left out. From January " +
+    "2025 (dashed line) the data covers sitting members and 2026 candidates only. Posts from 2026 had less time to " +
+    "be deleted before the October 2026 check.";
   const nov = months["2024-11"], jun = months["2026-06"];
-  document.getElementById("monthly-reading").textContent = role === "all" ?
+  document.getElementById("monthly-reading").textContent =
     `Posts written close to an election were deleted more often. In 2024 the share rises from July and is highest ` +
     `for posts from November, the month of the general election: ${nov.rate.toFixed(1)}%, spread over ` +
     `${comma(nov.accounts)} accounts. It rises again in the summer of 2026, before the midterm election. The peak ` +
-    `in June 2026 comes mostly from one account (${comma(jun.top_account)} of ${comma(jun.deleted)} deletions).` :
-    `Posts by ${roleWords[role]}. The highest month is ${d3.utcFormat("%B %Y")(highest.date)}: ${highest.rate.toFixed(1)}% of ` +
-    `its posts were later deleted (${comma(highest.deleted)} posts from ${comma(highest.accounts)} accounts, at ` +
-    `most ${comma(highest.top_account)} from one account).`;
+    `in June 2026 comes mostly from one account (${comma(jun.top_account)} of ${comma(jun.deleted)} deletions).`;
 }
 
 // ---------- quiz page ----------
@@ -908,7 +883,7 @@ function dotChart(host, rows, { ghosts = false, onPick = null, axis = null, tip 
 // ---------- start: each page runs only the parts it has ----------
 
 const has = id => document.getElementById(id) !== null;
-if (has("posts-bar")) { setupRole(); drawOverview(); }
+if (has("posts-bar")) drawOverview();
 if (has("found-bars")) drawFound();
 if (has("reactions-chart") && SITE_DATA.engagement) drawReactions();
 if (has("who-role-bars") && who) drawWho();
