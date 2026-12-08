@@ -167,6 +167,11 @@ table { border-collapse: collapse; width: 100%; margin-top: 6px; }
 th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); }
 th { font-weight: 650; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* the table of cases: text in every cell */
+.table-scroll { overflow-x: auto; }
+.cases { min-width: 640px; font-size: 14px; }
+.cases td { vertical-align: top; padding-right: 14px; }
+.cases td:nth-child(-n+3) { white-space: nowrap; }
 
 .tooltip { position: fixed; z-index: 10; pointer-events: none; max-width: 280px; background: #fff;
   border: 1px solid #c3cad4; border-radius: 6px; box-shadow: 0 4px 12px rgba(20, 30, 45, 0.12); padding: 7px 9px;
