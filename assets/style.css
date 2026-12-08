@@ -102,8 +102,6 @@ p { margin: 0 0 10px; }
 .panel h3 { font-size: 14px; font-weight: 650; margin: 14px 0 4px; }
 /* the methods page reads as a short report: one column of sections, text at reading width */
 .report { max-width: 940px; margin: 0 auto; }
-.report ol, .report ul { margin: 0 0 10px; padding-left: 22px; }
-.report li { margin-bottom: 7px; }
 .report table.plain { margin: 4px 0 12px; }
 .report table.plain td { vertical-align: top; padding-right: 14px; }
 .tabletitle { font-size: 14px; font-weight: 650; margin: 12px 0 2px; }
