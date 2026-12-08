@@ -50,14 +50,18 @@
     </section>
     <section class="panel" aria-labelledby="pie-title">
       <h2 class="panel-title" id="pie-title">Deleted posts, by kind of deletion</h2>
-      <div class="panel-body pie-wrap">
-        <div class="chart" id="kinds-pie"></div>
-        <ul class="pie-key" id="kinds-key"></ul>
+      <div class="panel-body">
+        <p class="note">An account wipe is an account that deleted more than half of its posts. A correction is a
+          post that was posted again within a day with small edits, such as a fixed typo.</p>
+        <div class="pie-wrap">
+          <div class="chart" id="kinds-pie"></div>
+          <ul class="pie-key" id="kinds-key"></ul>
+        </div>
       </div>
     </section>
   </div>
 
-  <div class="panels">
+  <div class="panels figures">
     <section class="panel span-2" id="findings" aria-labelledby="findings-title">
       <h2 class="panel-title" id="findings-title">Main results</h2>
       <div class="panel-body">
@@ -87,63 +91,21 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="kinds-title">
-      <h2 class="panel-title" id="kinds-title">Figure 1. All posts, and deleted posts by kind of deletion</h2>
-      <div class="panel-body">
-        <p class="note bar-caption" id="status-caption"></p>
-        <div class="segbar" id="status-bar" role="img" aria-label="All posts: still online or deleted by the author"></div>
-        <ul class="legend" id="status-legend"></ul>
-        <p class="note bar-caption" id="kinds-caption"></p>
-        <div class="segbar" id="kinds-bar" role="img" aria-label="Deleted posts by kind of deletion"></div>
-        <ul class="legend" id="kinds-legend"></ul>
-        <p class="note">An account wipe is an account that deleted more than half of its posts. A correction is a
-          post that was posted again within a day with small edits, such as a fixed typo.</p>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="wipes-title">
-      <h2 class="panel-title" id="wipes-title">Figure 2. Accounts that deleted more than half of their posts</h2>
-      <div class="panel-body">
-        <p class="note">Accounts with at least 20 posts, by the politician's role in October 2026.</p>
-        <div class="bars" id="wipe-bars"></div>
-        <p class="takeaway">No sitting member wiped an account, and <span data-fill="sittingOnline"></span>% of the
-          posts by sitting members are still online. <span data-fill="wipe90"></span> of the
-          <span data-fill="wipeAccounts"></span> wiped accounts deleted more than 90% of their posts.</p>
-      </div>
-    </section>
-
-    <section class="panel" id="what" aria-labelledby="what-title">
-      <h2 class="panel-title" id="what-title">Figure 3. Deleted vs. kept posts by topic, same politician and month</h2>
-      <div class="panel-body">
-        <p class="note">Posts deleted one at a time, all politicians. A value of 1 means a topic is as common among
-          deleted posts as among kept posts. Gray bands mark contested issues.</p>
-        <ul class="legend" id="topics-legend"></ul>
-        <div class="chart" id="topics-chart"></div>
-        <p class="takeaway">Town hall and event notices (<span data-fill="townHalls"></span>), casual remarks
-          (<span data-fill="rCasual"></span>) and endorsements (<span data-fill="rEndorse"></span>) are more common
-          among deleted posts. Contested issues are between <span data-fill="contestedMin"></span> and
-          <span data-fill="contestedMax"></span>, about the same as other posts. Prices
-          (<span data-fill="rPrices"></span>), veterans (<span data-fill="rVeterans"></span>) and holidays
-          (<span data-fill="rHoliday"></span>) are less common among deleted posts.</p>
-        <details>
-          <summary>How the chart is made</summary>
-          <p>Each deleted post is compared with up to five kept posts by the same politician in the same month, so a
-            few politicians who delete a lot cannot drive the result. The line around each dot is a 95% interval from
-            resampling accounts. <span data-fill="stmShown"></span> of the <span data-fill="stmK"></span> topics of a
-            structural topic model are shown. The other <span data-fill="stmHidden"></span> mix unrelated posts or
-            come from a single campaign.</p>
-        </details>
-        <details>
-          <summary>Show the numbers</summary>
-          <table id="topics-table"></table>
-        </details>
-        <p class="note"><a href="compare.html">Page 1</a> compares this result with all posts pooled.</p>
-      </div>
-    </section>
-
+    <!-- two columns on a wide screen; on a narrow screen the cards follow the figure numbers -->
     <div class="stack">
+      <section class="panel" id="wipes" aria-labelledby="wipes-title">
+        <h2 class="panel-title" id="wipes-title">Figure 1. Accounts that deleted more than half of their posts</h2>
+        <div class="panel-body">
+          <p class="note">Accounts with at least 20 posts, by the politician's role in October 2026.</p>
+          <div class="bars" id="wipe-bars"></div>
+          <p class="takeaway">No sitting member wiped an account, and <span data-fill="sittingOnline"></span>% of the
+            posts by sitting members are still online. <span data-fill="wipe90"></span> of the
+            <span data-fill="wipeAccounts"></span> wiped accounts deleted more than 90% of their posts.</p>
+        </div>
+      </section>
+
       <section class="panel" id="when" aria-labelledby="when-title">
-        <h2 class="panel-title" id="when-title">Figure 4. Share of posts later deleted one at a time, by month posted</h2>
+        <h2 class="panel-title" id="when-title">Figure 3. Share of posts later deleted one at a time, by month posted</h2>
         <div class="panel-body">
           <p class="note" id="monthly-note"></p>
           <div class="chart" id="monthly-chart"></div>
@@ -156,7 +118,7 @@
       </section>
 
       <section class="panel" id="predict" aria-labelledby="predict-title">
-        <h2 class="panel-title" id="predict-title">Figure 5. Deleted posts found by checking 5% of posts</h2>
+        <h2 class="panel-title" id="predict-title">Figure 4. Deleted posts found by checking 5% of posts</h2>
         <div class="panel-body">
           <p class="note">A logistic regression ranks posts by their risk of being deleted. It is tested on
             <span data-fill="testAccounts"></span> accounts it never saw, with <span data-fill="testDeleted"></span>
@@ -173,8 +135,39 @@
             the same task as a quiz.</p>
         </div>
       </section>
+    </div>
 
-      <section class="panel" aria-labelledby="pages-title">
+    <div class="stack">
+      <section class="panel" id="what" aria-labelledby="what-title">
+        <h2 class="panel-title" id="what-title">Figure 2. Deleted vs. kept posts by topic, same politician and month</h2>
+        <div class="panel-body">
+          <p class="note">Posts deleted one at a time, all politicians. A value of 1 means a topic is as common among
+            deleted posts as among kept posts. Gray bands mark contested issues.</p>
+          <ul class="legend" id="topics-legend"></ul>
+          <div class="chart" id="topics-chart"></div>
+          <p class="takeaway">Town hall and event notices (<span data-fill="townHalls"></span>), casual remarks
+            (<span data-fill="rCasual"></span>) and endorsements (<span data-fill="rEndorse"></span>) are more common
+            among deleted posts. Contested issues are between <span data-fill="contestedMin"></span> and
+            <span data-fill="contestedMax"></span>, about the same as other posts. Prices
+            (<span data-fill="rPrices"></span>), veterans (<span data-fill="rVeterans"></span>) and holidays
+            (<span data-fill="rHoliday"></span>) are less common among deleted posts.</p>
+          <details>
+            <summary>How the chart is made</summary>
+            <p>Each deleted post is compared with up to five kept posts by the same politician in the same month, so a
+              few politicians who delete a lot cannot drive the result. The line around each dot is a 95% interval from
+              resampling accounts. <span data-fill="stmShown"></span> of the <span data-fill="stmK"></span> topics of a
+              structural topic model are shown. The other <span data-fill="stmHidden"></span> mix unrelated posts or
+              come from a single campaign.</p>
+          </details>
+          <details>
+            <summary>Show the numbers</summary>
+            <table id="topics-table"></table>
+          </details>
+          <p class="note"><a href="compare.html">Page 1</a> compares this result with all posts pooled.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="pages" aria-labelledby="pages-title">
         <h2 class="panel-title" id="pages-title">Interactive pages</h2>
         <div class="panel-body">
           <ol class="pages">

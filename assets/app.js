@@ -135,7 +135,7 @@ function fillTable(id, header, rows) {
 
 const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.toFixed(2)})`;
 
-// ---------- overview page: filter by role, key numbers, kinds of deletion, account wipes by role ----------
+// ---------- overview page: filter by role, all posts, kinds of deletion, account wipes by role ----------
 
 let role = "all";   // the group of politicians chosen in the filter
 // how each group is named inside a sentence
@@ -157,7 +157,6 @@ function setupRole() {
 function drawOverview() {
   drawPosts();
   drawKindsPie();
-  drawKinds();
   drawWipeGroups();
   drawMonthly();
 }
@@ -176,7 +175,7 @@ function drawPosts() {
   ];
   const width = Math.max(host.clientWidth, 280);
   const narrow = width < 480;   // on phones: smaller numbers, and the longest bar name takes two lines
-  const height = 262;
+  const height = 300;   // about as tall as the pie and its numbers in the card beside it
   const m = { top: 60, right: 8, bottom: narrow ? 44 : 30, left: 44 };
   const x = d3.scaleBand(bars.map(d => d.name), [m.left, width - m.right]).padding(0.42);
   const y = d3.scaleLinear([0, r.posts], [height - m.bottom, m.top]);
@@ -271,60 +270,6 @@ function kpiTile(label, value, sub, color) {
   tile.querySelector(".kpi-value").textContent = value;
   tile.querySelector(".kpi-sub").textContent = sub;
   return tile;
-}
-
-// a bar split into parts: [{name, count, label, color, detail}]; the legend repeats each part's share
-function segmentBar(barId, legendId, parts) {
-  const bar = document.getElementById(barId);
-  bar.replaceChildren();
-  for (const p of parts.filter(p => p.count > 0)) {
-    const part = document.createElement("div");
-    part.className = "segment";
-    part.style.background = p.color;
-    part.style.flex = `${p.count} 1 0`;
-    part.tabIndex = 0;
-    const what = [p.name, p.detail].filter(Boolean).join(", ");
-    part.setAttribute("aria-label", `${what}: ${comma(p.count)} posts, ${p.label}`);
-    const label = document.createElement("span");
-    label.textContent = p.label;
-    part.append(label);
-    hoverTip(part, [{ text: `${comma(p.count)} posts (${p.label})`, strong: true }, { text: what, muted: true }]);
-    bar.append(part);
-  }
-  legend(legendId, parts.map(p => [p.color, `${p.name} (${p.label})`]), "swatch");
-}
-
-function drawKinds() {
-  const r = roles[role];
-  const who = role === "all" ? "" : ` by ${roleWords[role]}`;
-  document.getElementById("status-caption").textContent = `All ${comma(r.posts)} posts${who}`;
-  document.getElementById("kinds-caption").textContent = `The ${comma(r.deleted)} deleted posts${who}`;
-  segmentBar("status-bar", "status-legend", [
-    { name: "Still online", count: r.posts - r.deleted, label: share(r.posts - r.deleted, r.posts),
-      color: "var(--gray)" },
-    { name: "Deleted by the author", count: r.deleted, label: share(r.deleted, r.posts), color: "var(--red)" },
-  ]);
-  const ofDeleted = n => `${Math.round(100 * n / r.deleted)}%`;
-  // the number of accounts behind each kind is known for all politicians, and for account wipes in every group
-  const accounts = kind => (role === "all" ? `${comma(kinds[kind].accounts)} accounts` : "");
-  segmentBar("kinds-bar", "kinds-legend", [
-    { name: "Account wipes", count: r.wipe_posts, label: ofDeleted(r.wipe_posts), color: "var(--blue)",
-      detail: `${comma(r.wipe_accounts)} accounts` },
-    { name: "Deleted one at a time", count: r.single, label: ofDeleted(r.single), color: "var(--orange)",
-      detail: accounts("Selective deletion") },
-    { name: "Corrections", count: r.corrections, label: ofDeleted(r.corrections), color: "var(--green)",
-      detail: accounts("Correction") },
-  ]);
-  fitKindLabels();
-}
-
-// a label that does not fit inside its segment is hidden; the tooltip and legend still carry it
-function fitKindLabels() {
-  for (const part of document.querySelectorAll(".segment")) {
-    const label = part.querySelector("span");
-    label.style.visibility = "visible";
-    if (label.offsetWidth + 16 > part.clientWidth) label.style.visibility = "hidden";
-  }
 }
 
 // one row of a horizontal bar list: label, bar (width in % of the space for bars), value and a muted count
@@ -946,7 +891,6 @@ window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     if (has("posts-chart")) drawPosts();
-    if (has("kinds-bar")) fitKindLabels();
     if (has("monthly-chart")) drawMonthly();
     if (has("topics-chart")) drawTopics();
     if (has("similarity-chart")) drawSimilarity();

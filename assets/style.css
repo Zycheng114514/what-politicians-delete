@@ -43,15 +43,14 @@ select { font: inherit; color: var(--text); background: #fff; border: 1px solid 
   padding: 5px 8px; max-width: 100%; }
 
 /* page frame */
-main { padding-top: 18px; padding-bottom: 44px; }
+main.wrap { padding-top: 18px; padding-bottom: 44px; }
 .page-title { font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 14px; }
 p { margin: 0 0 10px; }
 .about { color: var(--text-2); margin: 0 0 14px; }
 .note { font-size: 13px; color: var(--text-2); }
-.next { margin: 16px 0 0; font-weight: 500; }
 
 /* the two charts at the top of the overview: a bar chart of all posts and a pie of the deleted posts */
-.tops { margin-bottom: 16px; align-items: stretch; }
+.panels.tops { margin-bottom: 16px; align-items: stretch; }
 .chart .bar-number { fill: var(--text); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
 .chart .bar-name { fill: var(--text); font-size: 13px; font-weight: 600; }
 .chart .slice-label { fill: #fff; font-size: 14px; font-weight: 700; }
@@ -122,12 +121,7 @@ p { margin: 0 0 10px; }
 .chart .row.pinned .pin-bg { fill: var(--band); }
 .chart .row.pinned .row-label { font-weight: 650; stroke: var(--band); }
 
-/* bars made of page elements: figure 1 (segments) and the bar lists */
-.segbar { display: flex; gap: 2px; height: 30px; margin: 4px 0 7px; border-radius: 5px; overflow: hidden; }
-.bar-caption { font-weight: 600; margin: 12px 0 0; }   /* names the bar below it */
-.bar-caption:first-child { margin-top: 0; }
-.segment { min-width: 2px; display: flex; align-items: center; padding: 0 9px; color: #fff; font-size: 13px;
-  font-weight: 650; white-space: nowrap; cursor: default; overflow: hidden; }
+/* bar lists made of page elements */
 .bar-row { display: grid; grid-template-columns: minmax(0, 13em) 1fr; gap: 12px; align-items: center;
   padding: 6px 0; }
 .bar-row.chosen .bar-label { font-weight: 650; }
@@ -207,6 +201,13 @@ input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color:
 }
 @media (max-width: 1100px) {
   .panels { grid-template-columns: minmax(0, 1fr); }
+  /* one column: the overview's cards leave their two stacks and follow the figure numbers */
+  .figures > .stack { display: contents; }
+  #wipes { order: 1; }
+  #what { order: 2; }
+  #when { order: 3; }
+  #predict { order: 4; }
+  #pages { order: 5; }
 }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
