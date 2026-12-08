@@ -45,6 +45,9 @@ select { font: inherit; color: var(--text); background: #fff; border: 1px solid 
 /* page frame */
 main.wrap { padding-top: 18px; padding-bottom: 44px; }
 .page-title { font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 14px; }
+/* the slider and quiz page has two parts, each under its own heading */
+.section-title { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 28px 0 10px; scroll-margin-top: 112px; }
+.page-title + .section-title { margin-top: 0; }
 p { margin: 0 0 10px; }
 /* top of the overview: the research question, then the data in one paragraph */
 .lead { font-size: 18px; line-height: 1.45; margin: 0 0 8px; max-width: 1040px; }

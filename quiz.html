@@ -2,82 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3. Which Post Was Deleted? | What Do Politicians Delete?</title>
-<link rel="stylesheet" href="assets/style.css">
+<meta http-equiv="refresh" content="0; url=predict.html#quiz">
+<title>What Do Politicians Delete?</title>
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap">
-    <p class="site"><a href="index.html">What Do Politicians Delete?</a></p>
-    <p class="byline">Zhiyang (Chris) Cheng</p>
-    <nav aria-label="Pages">
-      <a href="index.html">Overview</a>
-      <a href="compare.html">1. Topics</a>
-      <a href="archive.html">2. Watchdog slider</a>
-      <a href="quiz.html" aria-current="page">3. Quiz</a>
-      <a href="methods.html">Methods</a>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
-  <h1 class="page-title">3. Which post was deleted?</h1>
-  <div class="layout">
-    <div class="stack">
-      <section class="panel">
-        <h2 class="panel-title">Score</h2>
-        <div class="panel-body">
-          <p id="quiz-progress"></p>
-          <table class="score">
-            <tr><td>You</td><td class="num" id="score-you">0</td></tr>
-            <tr><td>Model</td><td class="num" id="score-model">0</td></tr>
-          </table>
-        </div>
-      </section>
-      <section class="panel">
-        <h2 class="panel-title">About the posts</h2>
-        <div class="panel-body">
-          <p>Each pair comes from one politician in one month. One of the two posts was later deleted. After a click,
-            the page shows the answer and which post the model rated riskier.</p>
-          <p class="note">Publishing deleted posts word for word raises ethical problems (Meeks, 2018), so the posts
-            are paraphrased, with names, places and hashtags removed. The pairs come from accounts the model never saw
-            in training, taken in random order. Details are on the <a href="methods.html">methods page</a>.</p>
-        </div>
-      </section>
-    </div>
-    <section class="panel" id="quiz-panel">
-      <h2 class="panel-title" id="quiz-title">Click the post that was deleted</h2>
-      <div class="panel-body">
-        <div id="quiz-play">
-          <div class="pair">
-            <button class="post" id="post-a"><span class="who">Post A</span><span class="text"></span><span class="extra"></span></button>
-            <button class="post" id="post-b"><span class="who">Post B</span><span class="text"></span><span class="extra"></span></button>
-          </div>
-          <p class="verdict" id="verdict" aria-live="polite"></p>
-          <button class="btn" id="quiz-next" hidden>Next pair</button>
-        </div>
-        <div id="quiz-end" hidden>
-          <h3>Share of pairs where the deleted post was picked</h3>
-          <div class="bars" id="quiz-bars"></div>
-          <p>Ten pairs is a small sample. Across <span data-fill="pairN"></span> deleted posts from accounts the model
-            never saw, the model gives the deleted post a higher score than a kept post by the same politician in the
-            same month <span data-fill="pairText"></span>% of the time. A coin flip would get 50%. Without the words of
-            the post, using only links, media and length, it gets <span data-fill="pairMeta"></span>%. If politicians
-            mostly removed posts that stand out, the model would pick the removed post far more often than that.</p>
-          <button class="btn" id="quiz-restart">Play again</button>
-        </div>
-      </div>
-    </section>
-  </div>
-</main>
-
-<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
-
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="data/site_data.js"></script>
-<script src="data/stm_topics.js"></script>
-<script src="data/quiz.js"></script>
-<script src="assets/app.js"></script>
+<p>This page has moved to <a href="predict.html#quiz">predict.html#quiz</a>.</p>
 </body>
 </html>
