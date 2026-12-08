@@ -89,27 +89,10 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">3. Characteristics of the data</h2>
+      <h2 class="panel-title">3. Descriptive analysis</h2>
       <div class="panel-body">
-        <p>Three features of the data shaped the analysis. First, deletion is rare: 3.2% of posts were deleted, and
-          0.6% were deleted one at a time. A model that never predicts deletion would be 99.4% accurate, so the
-          models give more weight to deleted posts and are judged by the share of deletions they find.</p>
-        <p>Second, deletion is concentrated in a few accounts. 118 accounts produced 77% of the deleted posts, and of
-          the 2,269 accounts with at least 20 posts, 913 deleted nothing. Deleted and kept posts are therefore
-          compared within the same politician, and whole accounts, not single posts, are held out for testing and
-          resampled for the intervals.</p>
-        <p>Third, the record is uneven over time. The 2024 candidate list was collected only through December 2024,
-          and the date of each deletion is unknown. Deleted posts are therefore compared with kept posts from the
-          same month. Posts are also short, with a median of 34 words, which gives a text model little to work
-          with.</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2 class="panel-title">4. Descriptive analysis</h2>
-      <div class="panel-body">
-        <p>Before any model is fit, the deleted posts are described by how, by whom and when they were deleted.
-          Table 1 gives the three kinds of deletion.</p>
+        <p>Before any model is fit, the deleted posts are described by how, by whom and when they were deleted. What
+          this shows also decided how the later analysis was done. Table 1 gives the three kinds of deletion.</p>
         <p class="tabletitle">Table 1. Deleted posts by kind of deletion</p>
         <table class="plain">
           <tr><th>Kind of deletion</th><th class="num">Deleted posts</th><th class="num">Share of deleted</th><th class="num">Accounts</th></tr>
@@ -117,14 +100,22 @@
           <tr><td>Deleted one at a time</td><td class="num">6,409</td><td class="num">18.9%</td><td class="num">1,195</td></tr>
           <tr><td>Correction</td><td class="num">1,405</td><td class="num">4.1%</td><td class="num">618</td></tr>
         </table>
-        <p>Most deleted posts come from account wipes, and 114 of the 118 wiped accounts belong to 2024 candidates
-          who are not in Congress and not running in 2026. That is 8.6% of this group's accounts with at least 20
-          posts, against 1.0% for 2026 candidates and none of the 527 sitting members. 99.5% of the posts by sitting
-          members are still online.</p>
+        <p>Deletion is concentrated in a few accounts. Most deleted posts come from account wipes, and 114 of the
+          118 wiped accounts belong to 2024 candidates who are not in Congress and not running in 2026. That is 8.6%
+          of this group's accounts with at least 20 posts, against 1.0% for 2026 candidates and none of the 527
+          sitting members. 99.5% of the posts by sitting members are still online, and of the 2,269 accounts with at
+          least 20 posts, 913 deleted nothing. Deleted and kept posts are therefore compared within the same
+          politician, and whole accounts, not single posts, are held out for testing and resampled for the
+          intervals.</p>
+        <p>Deletion is also rare: 3.2% of posts were deleted, and 0.6% were deleted one at a time. A model that never
+          predicts deletion would be 99.4% accurate, so the models give more weight to deleted posts and are judged
+          by the share of deletions they find.</p>
         <p>The share of posts deleted one at a time differs little between the two main parties: 0.57% for Democrats
           and 0.60% for Republicans in 2023–24, and 0.49% and 0.75% in 2025–26. It differs more over time. 1.0% of
           the posts from November 2024, the month of the general election, were later deleted one at a time, against
-          0.6% over the whole period.</p>
+          0.6% over the whole period. The record itself is uneven over time: the 2024 candidate list was collected
+          only through December 2024, and the date of each deletion is unknown. Deleted posts are therefore compared
+          with kept posts from the same month.</p>
         <p>Reactions to the posts need more care, because Junkipedia stops updating a post's likes, reposts, replies
           and views once the post is deleted. The last count was taken a median of
           <span data-fill="reactDaysDeleted"></span> days after posting for deleted posts and
@@ -137,13 +128,14 @@
           and views did not differ. A high number of replies relative to likes and reposts has been read as a
           sign that a politician's post is controversial (Minot et al., 2021). Here replies are counted, not read,
           so the ratio shows that the posts drew more reaction, not what the reaction said.</p>
-        <p>The models below use only the 6,409 posts deleted one at a time and the posts still online, because
-          account wipes and corrections are not choices about what one post says.</p>
+        <p>Posts are short, with a median of 34 words, which gives a text model little to work with. The models below
+          use only the 6,409 posts deleted one at a time and the posts still online, because account wipes and
+          corrections are not choices about what one post says.</p>
       </div>
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">5. K-means clustering</h2>
+      <h2 class="panel-title">4. K-means clustering</h2>
       <div class="panel-body">
         <p>K-means is used to describe what politicians post about without reading a million posts and without using
           the deletion label, and then to ask whether some kinds of posts are more common among deleted posts.
@@ -173,7 +165,7 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">6. Structural topic model</h2>
+      <h2 class="panel-title">5. Structural topic model</h2>
       <div class="panel-body">
         <p>K-means gives each post one label, and its groups overlap. A topic model treats each post as a mix of
           topics, which gives finer topics. The structural topic model extends LDA so that the topic shares of a
@@ -214,7 +206,7 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">7. Logistic regression</h2>
+      <h2 class="panel-title">6. Logistic regression</h2>
       <div class="panel-body">
         <p>The regression tests whether deleted posts differ from kept posts in ways that can be seen before the
           deletion. If politicians removed one recognizable kind of post, a model would learn to rank those posts as
@@ -249,7 +241,7 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">8. Tone classifiers</h2>
+      <h2 class="panel-title">7. Tone classifiers</h2>
       <div class="panel-body">
         <p>The topic model describes what a post is about, not how it is worded. Three classifiers test whether
           deleted posts are worded more harshly than kept posts by the same politician in the same month. All three
@@ -269,7 +261,7 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">9. Validation</h2>
+      <h2 class="panel-title">8. Validation</h2>
       <div class="panel-body">
         <p>The training and test sets are split by account, so every result in Table 2 comes from politicians whose
           posts were not used to fit the model. A harder test removes the author from the comparison. For
@@ -285,7 +277,7 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">10. Use for policy</h2>
+      <h2 class="panel-title">9. Use for policy</h2>
       <div class="panel-body">
         <p>The results are meant for groups that keep a public record of what politicians post, such as watchdog
           organizations, archives and newsrooms. The largest loss is also the easiest to prevent.
@@ -302,7 +294,7 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">11. Limitations</h2>
+      <h2 class="panel-title">10. Limitations</h2>
       <div class="panel-body">
         <p>The data show what was deleted, not why. No result here is evidence of a motive. A post deleted before
           Junkipedia first collected it is not in the data, so very quick deletions are undercounted. The date of
