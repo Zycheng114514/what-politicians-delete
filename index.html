@@ -46,25 +46,30 @@
 
   <!-- one column: the cards follow the order of the story -->
   <div class="stack">
-    <section class="panel" aria-labelledby="posts-title">
-      <h2 class="panel-title" id="posts-title">All posts</h2>
-      <div class="panel-body">
-        <p class="note" id="posts-caption"></p>
-        <div class="segbar" id="posts-bar" role="img"></div>
-        <div class="bar-ends" id="posts-ends"></div>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="pie-title">
-      <h2 class="panel-title" id="pie-title">Deleted posts, by kind of deletion</h2>
-      <div class="panel-body">
-        <p class="note">An account wipe is an account that deleted more than half of its posts. A correction is a
-          post that was posted again within a day with small edits, such as a fixed typo.</p>
-        <div class="pie-wrap" id="kinds-wrap">
-          <div class="chart" id="kinds-pie"></div>
+    <!-- a small card for all posts on the left, the pie of the deleted posts on the right -->
+    <div class="toprow">
+      <section class="panel" aria-labelledby="posts-title">
+        <h2 class="panel-title" id="posts-title">All posts</h2>
+        <div class="panel-body">
+          <p class="note" id="posts-caption"></p>
+          <div class="vbar">
+            <div class="segbar" id="posts-bar" role="img"></div>
+            <div class="bar-ends" id="posts-ends"></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section class="panel" aria-labelledby="pie-title">
+        <h2 class="panel-title" id="pie-title">Deleted posts, by kind of deletion</h2>
+        <div class="panel-body">
+          <p class="note">An account wipe is an account that deleted more than half of its posts. A correction is a
+            post that was posted again within a day with small edits, such as a fixed typo.</p>
+          <div class="pie-wrap" id="kinds-wrap">
+            <div class="chart" id="kinds-pie"></div>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <section class="panel" id="findings" aria-labelledby="findings-title">
       <h2 class="panel-title" id="findings-title">Main results</h2>
@@ -164,21 +169,6 @@
           higher score <span data-fill="pairText"></span>% of the time, against 50% for a coin flip.
           <a href="archive.html">Page 2</a> shows other shares of posts checked. <a href="quiz.html">Page 3</a> is
           the same task as a quiz.</p>
-      </div>
-    </section>
-
-    <section class="panel" id="pages" aria-labelledby="pages-title">
-      <h2 class="panel-title" id="pages-title">Interactive pages</h2>
-      <div class="panel-body">
-        <ol class="pages">
-          <li><a href="compare.html">What kinds of posts do politicians remove?</a> Three ways of comparing deleted
-            and kept posts. Some results change with the comparison.</li>
-          <li><a href="archive.html">How many deletions could a watchdog catch?</a> A slider for the share of posts
-            a watchdog can check.</li>
-          <li><a href="quiz.html">Which post was deleted?</a> Ten pairs of posts to guess, scored against the
-            model.</li>
-        </ol>
-        <p class="note">Data, methods and references are on the <a href="methods.html">methods page</a>.</p>
       </div>
     </section>
   </div>

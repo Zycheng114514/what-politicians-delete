@@ -161,11 +161,12 @@ function drawOverview() {
   drawMonthly();
 }
 
-// top of the overview: all posts as one bar, split by share into posts still online and posts deleted by the author
+// top of the overview: all posts as one upright bar, split by share into posts deleted by the author (on top) and
+// posts still online
 function drawPosts() {
   const r = roles[role];
   const parts = [
-    { name: "Deleted by the author", count: r.deleted, color: "var(--red)" },   // at the left end of the bar
+    { name: "Deleted by the author", count: r.deleted, color: "var(--red)" },   // at the top of the bar
     { name: "Still online", count: r.posts - r.deleted, color: "var(--gray)" },
   ];
   document.getElementById("posts-caption").textContent =
@@ -177,12 +178,12 @@ function drawPosts() {
     const part = document.createElement("div");
     part.className = "segment";
     part.style.background = p.color;
-    part.style.flex = `${p.count} 1 0`;   // the width of each part is its share of all posts
+    part.style.flex = `${p.count} 1 0`;   // the height of each part is its share of all posts
     hoverTip(part, [{ text: `${share(p.count, r.posts)} of all posts`, strong: true }, { text: p.name },
                     { text: `${comma(p.count)} posts`, muted: true }]);
     return part;
   }));
-  // the numbers sit under the two ends of the bar
+  // the two numbers sit beside the bar
   document.getElementById("posts-ends").replaceChildren(...parts.map(p =>
     kpiTile(p.name, share(p.count, r.posts), `${comma(p.count)} posts`, p.color, "bar-end")));
 }

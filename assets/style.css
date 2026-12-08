@@ -51,15 +51,18 @@ p { margin: 0 0 10px; }
 .about { color: var(--text-2); margin: 0 0 16px; max-width: 1040px; }
 .note { font-size: 13px; color: var(--text-2); }
 
-/* top of the overview: one bar for all posts, split by share, with its two numbers under its ends */
-.segbar { display: flex; gap: 2px; height: 30px; margin: 6px 0 9px; border-radius: 5px; overflow: hidden; }
-.segment { min-width: 3px; }
-.bar-ends { display: flex; justify-content: space-between; gap: 16px; }
-.bar-end:last-child { text-align: right; }
-.bar-end:last-child .kpi-label { justify-content: flex-end; }
+/* first row of cards on the overview: a small card for all posts on the left, the pie of the deleted posts on the
+   right. The small card has one upright bar split by share (deleted posts on top), with its two numbers beside it. */
+.toprow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 16px; }
+.vbar { display: flex; gap: 18px; align-items: stretch; margin-top: 8px; }
+.segbar { display: flex; flex-direction: column; gap: 2px; flex: 0 0 56px; height: 230px; border-radius: 5px;
+  overflow: hidden; }
+.segment { min-height: 3px; }
+.bar-ends { display: flex; flex-direction: column; }
+.bar-end + .bar-end { margin: auto 0; }   /* the second number sits beside the long part of the bar */
 .bar-end .kpi-value, .pie-item .kpi-value { font-size: 26px; }
 
-/* under it, the pie of the deleted posts in the middle of its card: one number on its right, two on its left */
+/* the pie is in the middle of its card: one number on its right, two on its left */
 .chart .slice-label { fill: #fff; font-size: 14px; font-weight: 700; }
 .chart .slice-label.outside { fill: var(--text); }
 .pie-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr); gap: 18px 32px;
@@ -94,17 +97,17 @@ p { margin: 0 0 10px; }
 .panel-body { padding: 12px 16px 16px; }
 .panel-body > :last-child { margin-bottom: 0; }
 .panel h3 { font-size: 14px; font-weight: 650; margin: 14px 0 4px; }
-.pages { margin: 0 0 8px; padding-left: 20px; }
-.pages li { margin-bottom: 6px; }
 .refs p { padding-left: 2em; text-indent: -2em; }
 .refs a { overflow-wrap: anywhere; }
 
-/* main results: one sentence, then three points side by side */
+/* main results: one sentence, then three numbered points one below another */
 .headline { font-size: 19px; line-height: 1.35; font-weight: 650; letter-spacing: -0.01em; margin: 2px 0 12px; }
-.points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-bottom: 10px; }
-.points > div { border-top: 3px solid var(--line); padding-top: 8px; }
-.points h3 { font-size: 13px; font-weight: 650; letter-spacing: 0.02em; color: var(--text-2); margin: 0 0 4px; }
-.points p { margin: 0 0 8px; }
+.points { counter-reset: point; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.points > div { counter-increment: point; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2px 20px;
+  border-top: 1px solid var(--line); padding: 9px 0; }
+.points h3 { font-size: 14px; font-weight: 650; color: var(--text); margin: 0; }
+.points h3::before { content: counter(point) ". "; }
+.points p { margin: 0; max-width: 900px; }
 
 /* the sentence that says what a figure shows */
 .takeaway { border-left: 3px solid var(--accent); padding-left: 10px; margin: 12px 0 10px; }
@@ -210,11 +213,12 @@ input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color:
 }
 @media (max-width: 1100px) {
   .panels { grid-template-columns: minmax(0, 1fr); }
+  .toprow { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   nav { margin-left: 0; flex-basis: 100%; }
-  .points { grid-template-columns: minmax(0, 1fr); }
+  .points > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   .pie-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
