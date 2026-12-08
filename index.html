@@ -33,7 +33,6 @@
         <option value="cand2026">2026 candidates not in Congress</option>
         <option value="cand2024">2024 candidates not in Congress or running in 2026</option>
       </select>
-      <span class="note">Changes the key numbers and Figures 1, 2 and 4.</span>
     </div>
   </div>
 </header>
@@ -42,15 +41,20 @@
   <p class="about">X posts by members of Congress and congressional candidates, September 2023 to October 2026. Every
     post was checked in October 2026 to see whether its author had deleted it.</p>
 
-  <div class="kpi-groups" aria-live="polite">
-    <div>
-      <h2 class="kpi-heading">All posts</h2>
-      <div class="kpis" id="kpis-posts"></div>
-    </div>
-    <div>
-      <h2 class="kpi-heading">Deleted posts, by kind of deletion</h2>
-      <div class="kpis" id="kpis-kinds"></div>
-    </div>
+  <div class="panels tops">
+    <section class="panel" aria-labelledby="posts-title">
+      <h2 class="panel-title" id="posts-title">All posts</h2>
+      <div class="panel-body">
+        <div class="chart" id="posts-chart"></div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="pie-title">
+      <h2 class="panel-title" id="pie-title">Deleted posts, by kind of deletion</h2>
+      <div class="panel-body pie-wrap">
+        <div class="chart" id="kinds-pie"></div>
+        <ul class="pie-key" id="kinds-key"></ul>
+      </div>
+    </section>
   </div>
 
   <div class="panels">

@@ -50,10 +50,20 @@ p { margin: 0 0 10px; }
 .note { font-size: 13px; color: var(--text-2); }
 .next { margin: 16px 0 0; font-weight: 500; }
 
-/* key numbers, in two groups */
-.kpi-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
-.kpi-heading { font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase;
-  color: var(--text-2); margin: 0 0 6px; }
+/* the two charts at the top of the overview: a bar chart of all posts and a pie of the deleted posts */
+.tops { margin-bottom: 16px; align-items: stretch; }
+.chart .bar-number { fill: var(--text); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+.chart .bar-name { fill: var(--text); font-size: 13px; font-weight: 600; }
+.chart .slice-label { fill: #fff; font-size: 14px; font-weight: 700; }
+.chart .slice-label.outside { fill: var(--text); }
+.pie-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+#kinds-pie { flex: 0 0 230px; max-width: 100%; }
+.pie-key { flex: 1 1 200px; list-style: none; margin: 0; padding: 0; }
+.pie-key li { padding: 7px 0; border-top: 1px solid #edf0f3; }
+.pie-key li:first-child { border-top: 0; padding-top: 0; }
+.pie-key .kpi-value { font-size: 26px; }
+
+/* key numbers on the slider page */
 .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 13px;
   box-shadow: 0 1px 2px rgba(20, 30, 45, 0.04); }
@@ -196,7 +206,7 @@ input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color:
   .layout > .stack { position: sticky; top: 64px; }
 }
 @media (max-width: 1100px) {
-  .kpi-groups, .panels { grid-template-columns: minmax(0, 1fr); }
+  .panels { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }

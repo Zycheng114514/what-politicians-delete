@@ -155,25 +155,109 @@ function setupRole() {
 
 // the parts of the overview that follow the filter
 function drawOverview() {
-  drawKpis();
+  drawPosts();
+  drawKindsPie();
   drawKinds();
   drawWipeGroups();
   drawMonthly();
 }
 
-// key numbers above the charts, in two groups; each dot is the color of the same part in figure 1
-function drawKpis() {
+// top of the overview: all posts as a bar chart (all posts, still online, deleted by the author)
+function drawPosts() {
+  const host = document.getElementById("posts-chart");
+  const r = roles[role];
+  const bars = [
+    { name: "All posts", count: r.posts, number: comma(r.posts), detail: `${comma(r.accounts)} accounts`,
+      color: "var(--text-2)" },
+    { name: "Still online", count: r.posts - r.deleted, number: share(r.posts - r.deleted, r.posts),
+      detail: `${comma(r.posts - r.deleted)} posts`, color: "var(--gray)" },
+    { name: "Deleted by the author", count: r.deleted, number: share(r.deleted, r.posts),
+      detail: `${comma(r.deleted)} posts`, color: "var(--red)" },
+  ];
+  const width = Math.max(host.clientWidth, 280);
+  const narrow = width < 480;   // on phones: smaller numbers, and the longest bar name takes two lines
+  const height = 262;
+  const m = { top: 60, right: 8, bottom: narrow ? 44 : 30, left: 44 };
+  const x = d3.scaleBand(bars.map(d => d.name), [m.left, width - m.right]).padding(0.42);
+  const y = d3.scaleLinear([0, r.posts], [height - m.bottom, m.top]);
+  const ticks = y.ticks(4);
+  const middle = d => x(d.name) + x.bandwidth() / 2;
+
+  const svg = d3.create("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
+    .attr("aria-label", `Number of posts by ${roleWords[role]}: all posts, posts still online, posts deleted by the author`);
+  svg.append("g").attr("class", "grid").selectAll("line").data(ticks.filter(t => t > 0)).join("line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y).attr("y2", y);
+  svg.append("g").selectAll("text").data(ticks).join("text")
+    .attr("x", m.left - 8).attr("y", y).attr("dy", "0.32em").attr("text-anchor", "end").text(d3.format("~s"));
+  svg.append("text").attr("x", 0).attr("y", 12).text("Number of posts");
+
+  svg.append("g").selectAll("rect").data(bars).join("rect")
+    .attr("x", d => x(d.name)).attr("width", x.bandwidth())
+    .attr("y", d => y(d.count)).attr("height", d => y(0) - y(d.count)).attr("rx", 3)
+    .style("fill", d => d.color).attr("tabindex", 0)
+    .attr("aria-label", d => `${d.name}: ${comma(d.count)} posts`)
+    .on("pointermove focus", (event, d) => showTooltip(event, [
+      { text: `${comma(d.count)} posts (${share(d.count, r.posts)})`, strong: true }, { text: d.name, muted: true }]))
+    .on("pointerleave blur", hideTooltip);
+  svg.append("line").attr("class", "axis-line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0));
+  // each bar carries its number and a line of detail above it, and its name below the axis
+  svg.append("g").selectAll("text").data(bars).join("text").attr("class", "bar-number")
+    .style("font-size", narrow ? "15px" : null)
+    .attr("x", middle).attr("y", d => y(d.count) - 24).attr("text-anchor", "middle").text(d => d.number);
+  svg.append("g").selectAll("text").data(bars).join("text")
+    .attr("x", middle).attr("y", d => y(d.count) - 8).attr("text-anchor", "middle")
+    .text(d => (narrow ? d.detail.replace(" posts", "") : d.detail));
+  svg.append("g").selectAll("text").data(bars).join("text").attr("class", "bar-name")
+    .attr("y", height - m.bottom + 19).attr("text-anchor", "middle")
+    .selectAll("tspan").data(d => (narrow ? d.name.replace(" by ", " by\n") : d.name).split("\n")
+                                    .map(line => ({ line, at: middle(d) })))
+    .join("tspan").attr("x", d => d.at).attr("dy", (d, i) => (i ? "1.2em" : 0)).text(d => d.line);
+  host.replaceChildren(svg.node());
+}
+
+// top of the overview: the deleted posts as a pie, by kind of deletion, with the numbers beside it
+function drawKindsPie() {
   const r = roles[role];
   const ofDeleted = n => `${Math.round(100 * n / r.deleted)}%`;
-  document.getElementById("kpis-posts").replaceChildren(
-    kpiTile("Posts", comma(r.posts), `${comma(r.accounts)} accounts`, "var(--text)"),
-    kpiTile("Still online", share(r.posts - r.deleted, r.posts), `${comma(r.posts - r.deleted)} posts`, "var(--gray)"),
-    kpiTile("Deleted by the author", share(r.deleted, r.posts), `${comma(r.deleted)} posts`, "var(--red)"));
-  document.getElementById("kpis-kinds").replaceChildren(
-    kpiTile("Account wipes", ofDeleted(r.wipe_posts),
-            `${comma(r.wipe_posts)} posts, ${comma(r.wipe_accounts)} accounts`, "var(--blue)"),
-    kpiTile("One at a time", ofDeleted(r.single), `${comma(r.single)} posts`, "var(--orange)"),
-    kpiTile("Corrections", ofDeleted(r.corrections), `${comma(r.corrections)} posts`, "var(--green)"));
+  const parts = [
+    { name: "Account wipes", count: r.wipe_posts, color: "var(--blue)",
+      detail: `${comma(r.wipe_posts)} posts, ${comma(r.wipe_accounts)} accounts` },
+    { name: "Deleted one at a time", count: r.single, color: "var(--orange)", detail: `${comma(r.single)} posts` },
+    { name: "Corrections", count: r.corrections, color: "var(--green)", detail: `${comma(r.corrections)} posts` },
+  ];
+  const size = 230, radius = 96;
+  const slices = d3.pie().sort(null).value(d => d.count)(parts).filter(d => d.data.count > 0);
+  const arc = d3.arc().innerRadius(0).outerRadius(radius);
+  const wide = d => d.endAngle - d.startAngle > 0.4;   // a narrow slice gets its label outside
+  const labelAt = d => d3.arc().innerRadius(0).outerRadius(wide(d) ? radius * 1.25 : radius * 2.3).centroid(d);
+
+  const svg = d3.create("svg").attr("viewBox", [-size / 2, -size / 2, size, size]).attr("role", "img")
+    .attr("aria-label", `Deleted posts by ${roleWords[role]}, by kind of deletion: ` +
+          parts.map(p => `${p.name} ${ofDeleted(p.count)}`).join(", "));
+  svg.append("g").selectAll("path").data(slices).join("path").attr("d", arc)
+    .style("fill", d => d.data.color).style("stroke", "#fff").style("stroke-width", 2).attr("tabindex", 0)
+    .attr("aria-label", d => `${d.data.name}: ${ofDeleted(d.data.count)}, ${d.data.detail}`)
+    .on("pointermove focus", (event, d) => showTooltip(event, [
+      { text: `${ofDeleted(d.data.count)} of deleted posts`, strong: true }, { text: d.data.name },
+      { text: d.data.detail, muted: true }]))
+    .on("pointerleave blur", hideTooltip);
+  svg.append("g").selectAll("text").data(slices).join("text")
+    .attr("class", d => (wide(d) ? "slice-label" : "slice-label outside"))
+    .attr("transform", d => `translate(${labelAt(d)})`).attr("dy", "0.35em").attr("text-anchor", "middle")
+    .style("pointer-events", "none").text(d => ofDeleted(d.data.count));
+  document.getElementById("kinds-pie").replaceChildren(svg.node());
+
+  document.getElementById("kinds-key").replaceChildren(...parts.map(p => {
+    const item = document.createElement("li");
+    item.innerHTML = '<div class="kpi-label"><span class="kpi-dot"></span><span></span></div>' +
+                     '<div class="kpi-value"></div><div class="kpi-sub"></div>';
+    item.querySelector(".kpi-dot").style.background = p.color;
+    item.querySelector(".kpi-label span:last-child").textContent = p.name;
+    item.querySelector(".kpi-value").textContent = ofDeleted(p.count);
+    item.querySelector(".kpi-sub").textContent = p.detail;
+    return item;
+  }));
 }
 
 // one key number: label with a colored dot, value, and a line of detail
@@ -848,7 +932,7 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
 // ---------- start: each page runs only the parts it has ----------
 
 const has = id => document.getElementById(id) !== null;
-if (has("kpis-posts")) { setupRole(); drawOverview(); }
+if (has("posts-chart")) { setupRole(); drawOverview(); }
 if (has("found-bars")) drawFound();
 if (has("similarity-chart")) drawSimilarity();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
@@ -861,6 +945,7 @@ let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    if (has("posts-chart")) drawPosts();
     if (has("kinds-bar")) fitKindLabels();
     if (has("monthly-chart")) drawMonthly();
     if (has("topics-chart")) drawTopics();
