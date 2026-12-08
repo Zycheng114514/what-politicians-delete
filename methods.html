@@ -24,13 +24,38 @@
   <div class="stack report">
     <div>
       <h1 class="page-title">Data and methods</h1>
-      <p class="lead">Deleting a post is one way politicians manage what the public can see of them (Meeks, 2018).
-        This analysis examines what members of Congress and congressional candidates deleted on X between 2023 and
-        2026, and whether deletion can be predicted.</p>
     </div>
 
     <section class="panel">
-      <h2 class="panel-title">1. Data</h2>
+      <h2 class="panel-title">1. Introduction</h2>
+      <div class="panel-body">
+        <p>A post by a politician is a public statement. Once its author deletes it, voters, journalists and
+          researchers can no longer read it, so deletion is one of the ways politicians control what the public
+          sees of them. This analysis asks two questions about the X posts of U.S. members of Congress and
+          congressional candidates from 2023 to 2026. When they delete a post, are they taking back a position or
+          only cleaning up? And can deletion be predicted?</p>
+        <p>Earlier research on politicians' deleted posts is limited. Meeks (2018) treats deletion as impression
+          management: campaigns present some things to voters and hide others, and deleted posts show what was
+          hidden. Ma et al. (2025) compared 29,436 deleted tweets by members of the 116th Congress (2019–2020) with
+          the tweets that stayed public. In a hand-coded sample, tweets that named another politician or concerned
+          private life were more likely to be deleted, tweets that criticized a politician or a policy were less
+          likely, and neither party nor policy content was a significant predictor. Kessling et al. (2023) followed candidates
+          in the 2021 German federal election. About 80% of the deletions happened after election day, and more
+          than two-thirds of the pre-election tweets removed afterwards came from three losing candidates. They
+          found that a large part of the deletions were minor corrections, and they rejected the explanation that
+          politicians removed positions that had become awkward after the election. These studies cover earlier periods, and the study of Congress does not separate typo
+          corrections and the clearing of whole accounts from the deletion of single posts.</p>
+        <p>The hypothesis tested here follows the impression-management view: politicians delete single posts to
+          withdraw statements that have become a liability. If this is right, three patterns should appear in the
+          data. Posts on contested issues should be deleted more often than other posts by the same politician (H1).
+          Deleted posts should show more signs of controversy, in the reactions they drew and in their wording (H2).
+          And deletion should be predictable from what a post says (H3). If deletion is mostly housekeeping, deleted
+          posts should look like ordinary posts and their content should predict little.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">2. Data</h2>
       <div class="panel-body">
         <p>The posts were collected by Junkipedia, a research platform that archives public social media posts and
           retains its copy after a post is deleted (Algorithmic Transparency Institute, 2026). The sample draws on
@@ -44,21 +69,15 @@
           author deleted it. The covariates are the text, the presence of a link or media, length, election cycle,
           and the author's party, office, follower count and role as of October 2026 (sitting member, 2026 candidate
           or 2024 candidate).</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2 class="panel-title">2. Data processing</h2>
-      <div class="panel-body">
         <p>A post can become unavailable without any decision by its author, and a deleted post has not necessarily
-          been withdrawn. The processing separates these cases before any comparison is made.</p>
-        <p>The sample is restricted to original posts; reposts, replies and quotes are excluded. Posts published
-          before September 2023 are also excluded, because Junkipedia's earlier records are incomplete: most posts
+          been withdrawn. These cases are separated before any comparison is made.</p>
+        <p>Only original posts are used. Reposts, replies and quotes are excluded. Posts published
+          before September 2023 are excluded as well, because Junkipedia's earlier records are incomplete: most posts
           from January to May 2023 lack text, and many reposts from May to August 2023 are labelled as original
           posts. A post is coded as deleted when X reports that its author removed it, and as available when X still
-          displays it. The 9,025 posts that were unavailable for other reasons, such as a suspended, protected
-          or closed account, or for which X returned no answer, are dropped, since they carry no information about a decision to delete a
-          particular post.</p>
+          displays it. The 9,025 posts that were unavailable for another reason (a suspended, protected or closed
+          account) or for which X returned no answer are dropped, because they say nothing about a decision to delete
+          a particular post.</p>
         <p>Two kinds of deletion are then set apart. A correction is a deleted post that the same account
           republished within 24 hours with nearly identical wording. To identify corrections, each post is
           represented as a vector of TF-IDF weights, which give a word more weight when it is frequent in the post
@@ -125,19 +144,19 @@
           Democrats and 0.60% for Republicans in 2023–24, and 0.49% and 0.75% in 2025–26. It varies more over time.
           Of the posts published in November 2024, the month of the general election, 1.0% were later deleted one at
           a time, compared with 0.6% over the full period. Coverage is also uneven over time. The 2024 candidate
-          roster was collected only through December 2024, and the date of each deletion is unknown. Deleted posts
-          are therefore compared with kept posts from the same month.</p>
-        <p>Engagement requires additional care, because Junkipedia stops updating a post's likes, reposts, replies
+          roster was collected only through December 2024, and the date of each deletion is unknown. For both reasons, deleted posts
+          are compared with kept posts from the same month.</p>
+        <p>Engagement counts need care, because Junkipedia stops updating a post's likes, reposts, replies
           and views once the post is deleted. The last count was recorded a median of <span data-fill="reactDaysDeleted"></span> days
-          after posting for deleted posts and <span data-fill="reactDaysKept"></span> days for kept posts, so raw counts understate
-          engagement with deleted posts for reasons unrelated to their content. The comparison therefore uses a
-          ratio, replies per like, and is restricted to posts whose counts were recorded at least
+          after posting for deleted posts and <span data-fill="reactDaysKept"></span> days for kept posts, so raw counts are lower for
+          deleted posts for a reason that has nothing to do with their content. The comparison uses a ratio, replies
+          per like, and only posts whose counts were recorded at least
           <span data-fill="reactDays"></span> days after posting. Each deleted post is compared with kept posts by the same politician
           in the same month. Deleted posts received <span data-fill="replyRatio"></span> times as many replies per like (95% interval
           <span data-fill="replyLow"></span> to <span data-fill="replyHigh"></span>), while likes, reposts, replies and views did not differ. A high
           volume of replies relative to likes and reposts has been interpreted as a sign that a politician's post is
-          controversial (Minot et al., 2021). Replies are counted here and not read, so the ratio indicates more
-          reaction without showing what the reaction was.</p>
+          controversial (Minot et al., 2021). The replies were counted but not read, so the ratio shows that these posts drew more replies
+          and does not show what the replies said.</p>
         <p>Posts are short, with a median length of 34 words, which limits the information available to a text
           model. The models below use only the posts deleted one at a time and the posts still online, because
           account wipes and corrections are not decisions about the content of a single post. With at least three
@@ -159,7 +178,7 @@
         <p class="eq">min &nbsp; Σ<sub><i>k</i> = 1…<i>K</i></sub> &nbsp; Σ<sub><i>i</i> ∈ <i>C<sub>k</sub></i></sub> &nbsp; ‖<i>z<sub>i</sub></i> − <i>μ<sub>k</sub></i>‖<sup>2</sup></p>
         <p>The final model is fit with Lloyd's algorithm, the standard K-means algorithm, with k-means++
           initialization. For vectors of unit length the squared distance between two posts equals 2 minus twice
-          their cosine similarity, so posts are grouped by the similarity of their wording and not by their length.
+          their cosine similarity, so posts are grouped by how similar their wording is, whatever their length.
           This is the usual way to cluster TF-IDF text and is close to what is called spherical K-means. The search
           over the number of clusters uses the mini-batch version of the same algorithm, a faster
           approximation.</p>
@@ -183,13 +202,15 @@
         </table>
         <p>For each cluster, its share among deleted posts is divided by its share among kept posts. In the pooled
           comparison, voting and election posts have a ratio of 1.40 and the three policy clusters have ratios of
-          0.57 to 0.64. Politicians differ widely in how much they delete, however, so a pooled comparison mixes
-          who posted with what was posted. The matched sample addresses this. Each deleted post is paired with up to
+          0.57 to 0.64. But politicians differ widely in how much they delete, so a pooled comparison mixes
+          who posted with what was posted. The matched sample removes this problem. Each deleted post is paired with up to
           five kept posts by the same politician in the same month, and the kept posts are weighted to count equally
           with the deleted posts within each politician and month: each kept post has the weight (deleted posts ÷ kept
           posts) of its politician and month. The matched sample contains
           <span data-fill="matchedDeleted"></span> deleted and <span data-fill="matchedKept"></span> kept posts from <span data-fill="matchedAccounts"></span> accounts. In
-          it, the ratio for voting and election posts falls to 1.08 (95% interval 0.93 to 1.24).</p>
+          it, the ratio for voting and election posts falls to 1.08 (95% interval 0.93 to 1.24). All intervals on
+          this page are obtained by resampling whole accounts 1,000 times, so a difference that depends on a few
+          accounts gets a wide interval.</p>
         <p>Most of the pooled pattern disappears in the matched sample. Within the same politician and month, only
           community and district events remain clearly more common among deleted posts (1.22, interval 1.14 to
           1.32), and only holidays (0.81) and posts on the Biden administration and the border (0.81) remain clearly less
@@ -197,7 +218,6 @@
           cluster.</p>
         <p class="tabletitle">Table 4. K-means clusters: share among deleted posts ÷ share among kept posts</p>
         <table class="plain" id="kmeans-table"></table>
-        <p class="note">Intervals are 95% intervals from resampling accounts 1,000 times.</p>
       </div>
     </section>
 
@@ -220,13 +240,12 @@
           likelihood in a search from 10 to 60 on a comparable sample. <span data-fill="stmShown"></span> topics could be labelled from their most probable
           and most exclusive words and from example posts, and these are reported. The other <span data-fill="stmHidden"></span>
           combine unrelated posts or come from a single campaign.</p>
-        <p>The results are reported as a ratio and not as <i>γ<sub>k,1</sub></i>, so that the topic model and
-          K-means can be read on the same scale. For topic <i>k</i>, the mean proportion among deleted posts is
+        <p>The results are reported as a ratio, which is easier to read than <i>γ<sub>k,1</sub></i> and is the same
+          measure used for the K-means clusters. For topic <i>k</i>, the mean proportion among deleted posts is
           divided by the weighted mean proportion among kept posts, using the weights <i>w<sub>d</sub></i> of the
           matched sample:</p>
         <p class="eq"><i>R<sub>k</sub></i> = mean<sub><i>d</i> deleted</sub>(<i>θ<sub>dk</sub></i>) ÷ ( Σ<sub><i>d</i> kept</sub> <i>w<sub>d</sub> θ<sub>dk</sub></i> / Σ<sub><i>d</i> kept</sub> <i>w<sub>d</sub></i> )</p>
-        <p>A value of 1 indicates that the topic is equally common among deleted and kept posts. The same ratio is
-          used for the K-means clusters, so the two methods can be compared directly.</p>
+        <p>A value of 1 indicates that the topic is equally common among deleted and kept posts.</p>
         <p>Four topics are clearly more common among deleted posts: town halls and live events
           (<span data-fill="townHalls"></span>), casual remarks (<span data-fill="rCasual"></span>), endorsements (<span data-fill="rEndorse"></span>) and constituent
           services (1.10). Six are clearly less common: holiday greetings (<span data-fill="rHoliday"></span>), prices
@@ -235,7 +254,9 @@
           Trump, Biden and Harris, the border, and media investigations, lie between <span data-fill="contestedMin"></span> and
           <span data-fill="contestedMax"></span>, and in each case the interval includes 1. Deleted posts lean toward event notices and
           informal remarks, and there is no indication that positions on contested issues are deleted more
-          often.</p>
+          often. K-means and the topic model group the posts differently, and they agree on the main pattern: within
+          the same politician and month, both find event notices more common and holiday posts less common among
+          deleted posts.</p>
         <h3>Figure 8. Deleted vs. kept posts by topic, same politician and month</h3>
         <p class="note">A value of 1 means a topic is as common among deleted posts as among kept posts. Lines are
           95% intervals from resampling accounts. Gray bands mark the contested topics.</p>
@@ -255,18 +276,18 @@
           deletion. If politicians removed a recognizable kind of post, a model would learn to rank such posts as
           high-risk. The same model indicates how many deletions a watchdog could identify by reviewing a small share
           of posts.</p>
-        <p>Logistic regression suits this task. The outcome is binary, and the text enters as about 27,000 sparse
-          word weights, which a penalized linear model handles well when deleted posts are few. Its coefficients can
-          also be read directly, which matters because the aim is to learn what distinguishes deleted posts and not
-          only to find them. A more flexible model, a random forest, is fit for comparison and does no better
+        <p>Logistic regression is used because the outcome is binary and because the text enters as about 27,000
+          sparse word weights, which a penalized linear model handles well when deleted posts are few. Its
+          coefficients can also be read directly, and the aim here is to learn what distinguishes deleted posts as
+          well as to find them. A more flexible model, a random forest, is fit for comparison and does no better
           (Table 5). The probability that post <i>i</i> is deleted is modelled as</p>
         <p class="eq">P(<i>y<sub>i</sub></i> = 1 | <i>x<sub>i</sub></i>) = 1 / (1 + exp(−(<i>β</i><sub>0</sub> + <i>x<sub>i</sub></i>′<i>β</i>)))</p>
         <p>where <i>x<sub>i</sub></i> contains the TF-IDF weights of the post's words, indicators for a link and for
           media, the log of its length, the log of the author's follower count, and the author's party, office and
-          election cycle. Likes and reposts are excluded, because Junkipedia stops updating them once a post is
-          deleted and they would therefore reveal the outcome.</p>
-        <p>Several choices follow from the data. The training and test sets are split by account and not by post
-          (75% and 25% of accounts; the training set has 741,937 posts, 4,484 of them deleted). Posts by the same
+          election cycle. Likes and reposts are excluded. Junkipedia stops updating them once a post is
+          deleted, so they would reveal the outcome.</p>
+        <p>Several choices follow from the data. The data are split into training and test sets by account, with
+          75% of accounts for training and 25% for testing. The training set has 741,937 posts, 4,484 of them deleted. Posts by the same
           politician resemble each other, so a split by post would let the model recognize authors it had already
           seen. Deleted posts are weighted in inverse proportion to their frequency, because only 0.6% of posts are
           deleted. The model is fit with and without the words, to separate what the text adds from what the author
@@ -286,11 +307,15 @@
           <tr><td>Logistic regression with the words</td><td class="num">21.2%</td><td class="num">0.016</td><td class="num">0.711</td></tr>
           <tr><td>Random forest with the words</td><td class="num">17.8%</td><td class="num">0.013</td><td class="num">0.686</td></tr>
         </table>
-        <p class="note">PR-AUC is the area under the precision–recall curve; its baseline is the share of deleted
+        <p class="note">PR-AUC is the area under the precision–recall curve, and its baseline is the share of deleted
           posts. ROC-AUC is the probability that a deleted post receives a higher score than a kept post.</p>
         <p>Prediction is weak and does not depend on content. The model identifies about four times as many deletions
           as random review, but the text features add only one percentage point, and the random forest performs no
-          better. Most of the signal concerns the author.</p>
+          better. Because accounts are held out, every number in Table 5 comes from politicians the model had not
+          seen. A stricter test removes the author from the comparison. For <span data-fill="pairN"></span> deleted posts in the test
+          set, the model's score is compared with the scores of kept posts by the same politician in the same month.
+          The deleted post receives the higher score <span data-fill="pairText"></span>% of the time, and <span data-fill="pairMeta"></span>% without the
+          text features, where chance gives 50%. Most of the signal concerns the author.</p>
         <p>The penalized model has thousands of word coefficients and gives no standard errors. To show which
           features of the post and its author are associated with deletion, Table 6 reports a separate logistic
           regression of deletion on these features alone, without the words and without a penalty, fit to all
@@ -314,9 +339,9 @@
         <p>Posts from accounts with more followers are less likely to be deleted, as are longer posts, posts with a
           link and posts from Senate accounts. Posts with media are more likely to be deleted. Posts from the
           2025–26 cycle are less likely to have been deleted, which is consistent with their having had less time.
-          Party makes no clear difference: the coefficient for Republicans is small and its interval includes zero.
-          The low pseudo R² agrees with the prediction results: these features explain little of which posts are
-          deleted.</p>
+          Party makes no clear difference. The coefficient for Republicans is small and its interval includes zero.
+          The low pseudo R² agrees with the prediction results, since these features explain little of which posts
+          are deleted.</p>
       </div>
     </section>
 
@@ -351,8 +376,7 @@
           by the weighted share among kept posts, with intervals from resampling accounts.
           <span data-fill="toneOffDeleted"></span>% of the deleted posts are clearly offensive, compared with <span data-fill="toneOffKept"></span>% of the
           kept posts, a ratio of <span data-fill="toneOffRatio"></span> (<span data-fill="toneOffLow"></span> to <span data-fill="toneOffHigh"></span>). For anger (1.05) and
-          negative sentiment (1.04) the interval includes 1. Since only one of three measures differs, the result is
-          suggestive and should not be read as conclusive.</p>
+          negative sentiment (1.04) the interval includes 1. Only one of the three measures differs, so this is weak evidence.</p>
         <h3>Figure 9. Tone of deleted vs. kept posts, same politician and month</h3>
         <p class="note">Share of posts with a probability above 0.5 among deleted posts ÷ the weighted share among
           kept posts. Lines are 95% intervals from resampling accounts.</p>
@@ -362,43 +386,31 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">8. Validation</h2>
+      <h2 class="panel-title">8. Conclusion</h2>
       <div class="panel-body">
-        <p>Training and test sets are split by account, so every result in Table 5 is obtained on politicians whose
-          posts were not used to fit the model. A stricter test removes the author from the comparison. For
-          <span data-fill="pairN"></span> deleted posts in the test set, the model's score is compared with the scores of kept posts by
-          the same politician in the same month. The deleted post receives the higher score <span data-fill="pairText"></span>% of the
-          time, and <span data-fill="pairMeta"></span>% without the text features, against 50% expected by chance.</p>
-        <p>The 95% intervals are obtained by resampling entire accounts 1,000 times, so that a difference driven by a
-          few accounts produces a wide interval. K-means and the topic model also serve as a check on each other.
-          They partition the posts differently, yet within the same politician and month both find event notices more
-          common and holiday posts less common among deleted posts.</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2 class="panel-title">9. Use for policy</h2>
-      <div class="panel-body">
-        <p>The findings are relevant to organizations that maintain a public record of what politicians say, such as
-          watchdog groups, archives and newsrooms. The largest loss is also the easiest to prevent.
-          <span data-fill="wipeShare"></span>% of the deleted posts disappeared when <span data-fill="wipeAccounts"></span> accounts were wiped, none of
-          which belongs to a sitting member. Archiving every candidate's account in full during a campaign would
-          have preserved most of what was deleted.</p>
-        <p>For posts deleted one at a time, predicting which post will be removed is of limited value: a model that
-          reviews the riskiest 5% of posts identifies <span data-fill="top5"></span>% of the deletions. Monitoring accounts is more
-          effective than monitoring posts. Candidates and accounts with few followers delete the largest share of
-          their posts, and posts published around an election are deleted more often, so these accounts and periods
-          should be archived first.</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2 class="panel-title">10. Limitations</h2>
-      <div class="panel-body">
-        <p>The data show what was deleted and not why, and none of the results is evidence of motive. A post deleted
-          before Junkipedia first collected it is absent from the data, so very rapid deletions are undercounted.
-          The date of each deletion is also unknown. The data cannot distinguish a post deleted the next day from one
-          deleted a year later, and a post from 2023 had more time to be deleted than a post from 2026.</p>
+        <p>Most deletion by members of Congress and congressional candidates is cleaning up.
+          <span data-fill="cleanupShare"></span>% of the deleted posts were removed by wiping a whole account or by correcting a post,
+          and no sitting member wiped an account. The posts deleted one at a time are ordinary posts. Event notices,
+          casual remarks and endorsements are deleted more often than other posts by the same politician, and posts
+          on contested issues are not. There are two small signs of controversy: the deleted posts drew
+          <span data-fill="replyRatio"></span> times as many replies per like, and <span data-fill="toneOffDeleted"></span>% of them contain clearly
+          offensive language, compared with <span data-fill="toneOffKept"></span>% of kept posts. Deletion can be predicted only
+          weakly, and what predicts it is the author more than the content. Of the three hypotheses in Section 1, the
+          data give weak support to H2 and no support to H1 or H3.</p>
+        <p>These findings matter for organizations that keep a public record of what politicians say, such as
+          watchdog groups, archives and newsrooms. <span data-fill="wipeShare"></span>% of the deleted posts disappeared when
+          <span data-fill="wipeAccounts"></span> accounts were wiped, and none of these accounts belongs to a sitting member. Archiving
+          every candidate's account in full during a campaign would have preserved most of what was deleted. For
+          posts deleted one at a time, predicting which post will be removed is of limited value, since a model
+          that reviews the riskiest 5% of posts identifies <span data-fill="top5"></span>% of the deletions. Monitoring accounts is
+          more effective. Candidates and accounts with few followers delete the largest share of their posts, and
+          posts published around an election are deleted more often, so these accounts and periods should be
+          archived first.</p>
+        <p>The analysis has three main limitations. The data show what was deleted but give no evidence of motive.
+          A post deleted before Junkipedia first collected it is absent from the data, so very rapid deletions are
+          undercounted. The date of each deletion is unknown, so the data cannot distinguish a post deleted the next
+          day from one deleted a year later, and a post from 2023 had more time to be deleted than a post from
+          2026.</p>
       </div>
     </section>
 
@@ -413,10 +425,18 @@
           <a href="https://doi.org/10.18653/v1/2020.findings-emnlp.148">https://doi.org/10.18653/v1/2020.findings-emnlp.148</a></p>
         <p>Hartmann, J. (2022). <i>Emotion English DistilRoBERTa-base</i> [Computer software]. Hugging Face.
           <a href="https://huggingface.co/j-hartmann/emotion-english-distilroberta-base">https://huggingface.co/j-hartmann/emotion-english-distilroberta-base</a></p>
+        <p>Kessling, P., Münch, F. V., &amp; Wiedemann, G. (2023). Gelöschte Tweets im Bundestagswahlkampf 2021
+          [Deleted tweets in the 2021 federal election campaign]. In M. Fuchs &amp; M. Motzkau (Eds.), <i>Digitale
+          Wahlkämpfe: Politische Kommunikation im Bundestagswahlkampf 2021</i> (pp. 163–183). Springer Fachmedien
+          Wiesbaden. <a href="https://doi.org/10.1007/978-3-658-39008-2_10">https://doi.org/10.1007/978-3-658-39008-2_10</a></p>
         <p>Loureiro, D., Barbieri, F., Neves, L., Espinosa Anke, L., &amp; Camacho-Collados, J. (2022). TimeLMs:
           Diachronic language models from Twitter. <i>Proceedings of the 60th Annual Meeting of the Association for
           Computational Linguistics: System Demonstrations</i>, 251–260.
           <a href="https://doi.org/10.18653/v1/2022.acl-demo.25">https://doi.org/10.18653/v1/2022.acl-demo.25</a></p>
+        <p>Ma, S., Han, J., &amp; Li, W. (2025). More criticisms, less mention of politicians, and rare party
+          violations: A comparison of deleted tweets and publicly available tweets of U.S. legislators.
+          <i>Computers in Human Behavior, 173</i>, Article 108776.
+          <a href="https://doi.org/10.1016/j.chb.2025.108776">https://doi.org/10.1016/j.chb.2025.108776</a></p>
         <p>Meeks, L. (2018). Tweeted, deleted: Theoretical, methodological, and ethical considerations for examining
           politicians' deleted tweets. <i>Information, Communication &amp; Society, 21</i>(1), 1–13.
           <a href="https://doi.org/10.1080/1369118X.2016.1257041">https://doi.org/10.1080/1369118X.2016.1257041</a></p>
