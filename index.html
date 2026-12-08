@@ -74,30 +74,40 @@
     <section class="panel" id="findings" aria-labelledby="findings-title">
       <h2 class="panel-title" id="findings-title">Main results</h2>
       <div class="panel-body">
-        <p class="headline">Most deletion looks like clean-up, not politicians taking back positions.</p>
+        <p class="headline">Mostly cleaning up. <span data-fill="cleanupShare"></span>% of the deleted posts were
+          removed by wiping a whole account or correcting a post, and the posts deleted one at a time are hard to
+          tell apart from kept posts.</p>
         <div class="points">
           <div>
             <h3>How posts were deleted</h3>
-            <p><span data-fill="wipeShare"></span>% of the deleted posts come from
-              <span data-fill="wipeAccounts"></span> accounts that deleted more than half of their posts. Almost all
-              belong to 2024 candidates who are no longer running for Congress. No sitting member did this (Figure 1).</p>
+            <p><span data-fill="wipeShare"></span>% of the <span data-fill="deleted"></span> deleted posts come from
+              <span data-fill="wipeAccounts"></span> accounts that deleted more than half of their posts.
+              <span data-fill="wipeCand2024"></span> of these accounts belong to 2024 candidates who are no longer
+              running for Congress, and none to a sitting member (Figure 1). Another
+              <span data-fill="correctionShare"></span>% are corrections, posted again within a day. Only
+              <span data-fill="singleShare"></span>%, or <span data-fill="selectivePosts"></span> posts, were deleted
+              one at a time. That is <span data-fill="singleRate"></span>% of all posts.</p>
           </div>
           <div>
             <h3>What was deleted one at a time</h3>
-            <p>Posts written close to an election are deleted more often (Figure 2). By topic, event notices, casual
-              remarks and endorsements are deleted more, while posts on contested issues are deleted about as often
-              as other posts by the same politician (Figure 3).</p>
+            <p>Compared with kept posts by the same politician in the same month, deleted posts are more often town
+              hall and event notices (<span data-fill="townHalls"></span> times as common), casual remarks
+              (<span data-fill="rCasual"></span>) and endorsements (<span data-fill="rEndorse"></span>). Posts on
+              contested issues, such as abortion, the border, and Israel and Gaza, are as common among deleted posts
+              as among kept posts (<span data-fill="contestedMin"></span> to <span data-fill="contestedMax"></span>
+              times) (Figure 3). Timing also matters: <span data-fill="nov2024Rate"></span>% of the posts
+              from November 2024, the election month, were later deleted, against
+              <span data-fill="singleRate"></span>% over the whole period (Figure 2).</p>
           </div>
           <div>
             <h3>Whether deletion can be predicted</h3>
-            <p>A model finds <span data-fill="top5"></span>% of the single deletions in the 5% of posts it rates
-              riskiest, <span data-fill="top5Times"></span> times as many as random checks. The words of a post add
-              little, so deleted posts look much like kept posts (Figure 4).</p>
+            <p>Only weakly. A logistic regression that checks the 5% of posts it rates riskiest finds
+              <span data-fill="top5"></span>% of the single deletions, against 5% for random checks, and
+              <span data-fill="top5Meta"></span>% without reading the words of the posts (Figure 4). Given one deleted
+              and one kept post by the same politician in the same month, it picks the deleted post
+              <span data-fill="pairText"></span>% of the time, against 50% by chance.</p>
           </div>
         </div>
-        <p class="note">For a watchdog, keeping a full copy of every candidate's account would have kept
-          <span data-fill="wipeShare"></span>% of the deleted posts. The data does not show why any single post was
-          deleted. These results are for all politicians.</p>
       </div>
     </section>
 
