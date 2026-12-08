@@ -56,13 +56,13 @@
           before September 2023 are also excluded, because Junkipedia's earlier records are incomplete: most posts
           from January to May 2023 lack text, and many reposts from May to August 2023 are labelled as original
           posts. A post is coded as deleted when X reports that its author removed it, and as available when X still
-          displays it. The 9,025 posts that were unavailable for account-level reasons, such as a suspended,
-          protected or closed account, are dropped, since they carry no information about a decision to delete a
+          displays it. The 9,025 posts that were unavailable for other reasons, such as a suspended, protected
+          or closed account, or for which X returned no answer, are dropped, since they carry no information about a decision to delete a
           particular post.</p>
         <p>Two kinds of deletion are then set apart. A correction is a deleted post that the same account
           republished within 24 hours with nearly identical wording. To identify corrections, each post is
           represented as a vector of TF-IDF weights, which give a word more weight when it is frequent in the post
-          and rare in the corpus (words that occur in at least two posts, with term frequency on a log scale). Each deleted post <i>a</i> is compared with every post <i>b</i> that the same
+          and rare in the corpus (words that occur in at least two posts, with term frequency on a log scale). After links are removed, each deleted post <i>a</i> is compared with every post <i>b</i> that the same
           account published in the following 24 hours, using cosine similarity,</p>
         <p class="eq">s(<i>a</i>, <i>b</i>) = <i>x<sub>a</sub></i> · <i>x<sub>b</sub></i> / (‖<i>x<sub>a</sub></i>‖ ‖<i>x<sub>b</sub></i>‖),</p>
         <p>which equals 1 for two posts with identical wording and 0 for two posts with no words in common. A deleted
@@ -139,8 +139,9 @@
           controversial (Minot et al., 2021). Replies are counted here and not read, so the ratio indicates more
           reaction without showing what the reaction was.</p>
         <p>Posts are short, with a median length of 34 words, which limits the information available to a text
-          model. The models below use only the 6,409 posts deleted one at a time and the posts still online, because
-          account wipes and corrections are not decisions about the content of a single post.</p>
+          model. The models below use only the posts deleted one at a time and the posts still online, because
+          account wipes and corrections are not decisions about the content of a single post. With at least three
+          words, these are 6,034 deleted and 1,005,916 kept posts.</p>
       </div>
     </section>
 
@@ -157,10 +158,11 @@
           <i>μ<sub>k</sub></i> by minimizing the within-cluster sum of squared distances:</p>
         <p class="eq">min &nbsp; Σ<sub><i>k</i> = 1…<i>K</i></sub> &nbsp; Σ<sub><i>i</i> ∈ <i>C<sub>k</sub></i></sub> &nbsp; ‖<i>z<sub>i</sub></i> − <i>μ<sub>k</sub></i>‖<sup>2</sup></p>
         <p>The final model is fit with Lloyd's algorithm, the standard K-means algorithm, with k-means++
-          initialization. Because the vectors have unit length, the clusters are formed by cosine similarity. This
-          variant is often called spherical K-means and is the usual choice for TF-IDF text, where the direction of
-          a vector matters and its length does not. The search over the number of clusters uses the mini-batch
-          version of the same algorithm, a faster approximation.</p>
+          initialization. For vectors of unit length the squared distance between two posts equals 2 minus twice
+          their cosine similarity, so posts are grouped by the similarity of their wording and not by their length.
+          This is the usual way to cluster TF-IDF text and is close to what is called spherical K-means. The search
+          over the number of clusters uses the mini-batch version of the same algorithm, a faster
+          approximation.</p>
         <p>The posts do not form well-separated clusters. For <i>K</i> between 4 and 20 the silhouette score remains
           between 0.00 and 0.05, on a scale where 1 indicates well-separated clusters and 0 indicates overlap, and
           the elbow plot shows no clear bend. Ten clusters are retained because that number can still be read and
@@ -215,7 +217,7 @@
           <i>γ<sub>k,1</sub></i> is positive when topic <i>k</i> is more common among deleted posts, holding party
           and cycle fixed.</p>
         <p>The model is fit on the matched sample with <span data-fill="stmK"></span> topics, the number with the highest held-out
-          likelihood in a search from 10 to 60. <span data-fill="stmShown"></span> topics could be labelled from their most probable
+          likelihood in a search from 10 to 60 on a comparable sample. <span data-fill="stmShown"></span> topics could be labelled from their most probable
           and most exclusive words and from example posts, and these are reported. The other <span data-fill="stmHidden"></span>
           combine unrelated posts or come from a single campaign.</p>
         <p>The results are reported as a ratio and not as <i>γ<sub>k,1</sub></i>, so that the topic model and
@@ -252,21 +254,28 @@
         <p>The regression tests whether deleted posts differ from kept posts in ways that are observable before
           deletion. If politicians removed a recognizable kind of post, a model would learn to rank such posts as
           high-risk. The same model indicates how many deletions a watchdog could identify by reviewing a small share
-          of posts. The probability that post <i>i</i> is deleted is modelled as</p>
+          of posts.</p>
+        <p>Logistic regression suits this task. The outcome is binary, and the text enters as about 27,000 sparse
+          word weights, which a penalized linear model handles well when deleted posts are few. Its coefficients can
+          also be read directly, which matters because the aim is to learn what distinguishes deleted posts and not
+          only to find them. A more flexible model, a random forest, is fit for comparison and does no better
+          (Table 5). The probability that post <i>i</i> is deleted is modelled as</p>
         <p class="eq">P(<i>y<sub>i</sub></i> = 1 | <i>x<sub>i</sub></i>) = 1 / (1 + exp(−(<i>β</i><sub>0</sub> + <i>x<sub>i</sub></i>′<i>β</i>)))</p>
         <p>where <i>x<sub>i</sub></i> contains the TF-IDF weights of the post's words, indicators for a link and for
           media, the log of its length, the log of the author's follower count, and the author's party, office and
           election cycle. Likes and reposts are excluded, because Junkipedia stops updating them once a post is
           deleted and they would therefore reveal the outcome.</p>
-        <p>Accounts are split into a training set (75%; 741,937 posts, 4,484 of them deleted) and a test set (25%).
-          Deleted posts are weighted in inverse proportion to their frequency. The non-text features are standardized.
-          The coefficients are regularized with an L2 penalty, which prevents words used by only a few accounts from
-          receiving large weights. The inverse penalty strength <i>C</i> was chosen from 0.001, 0.01, 0.1 and 1 by
-          the area under the precision–recall curve on a validation split of 20% of the training accounts, which
-          selected <i>C</i> = 0.01. Two comparison
-          models are fit: the same regression without the text features, and a random forest of 200 trees, an
-          ensemble of decision trees each fit to a random subset of the data, on 100 SVD dimensions of the text and
-          the same non-text features.</p>
+        <p>Several choices follow from the data. The training and test sets are split by account and not by post
+          (75% and 25% of accounts; the training set has 741,937 posts, 4,484 of them deleted). Posts by the same
+          politician resemble each other, so a split by post would let the model recognize authors it had already
+          seen. Deleted posts are weighted in inverse proportion to their frequency, because only 0.6% of posts are
+          deleted. The model is fit with and without the words, to separate what the text adds from what the author
+          and the form of the post already tell. The coefficients are regularized with an L2 penalty, which
+          prevents words used by only a few accounts from receiving large weights. The inverse penalty strength
+          <i>C</i> was chosen from 0.001, 0.01, 0.1 and 1 by the area under the precision–recall curve on a
+          validation split of 20% of the training accounts, which selected <i>C</i> = 0.01. The random forest has
+          200 trees, each fit to a random subset of the data, and uses 100 SVD dimensions of the text with the same
+          non-text features.</p>
         <p class="tabletitle">Table 5. Results on <span data-fill="testPosts"></span> posts from
           <span data-fill="testAccounts"></span> accounts not used in training
           (<span data-fill="testDeleted"></span> deleted)</p>
@@ -281,24 +290,33 @@
           posts. ROC-AUC is the probability that a deleted post receives a higher score than a kept post.</p>
         <p>Prediction is weak and does not depend on content. The model identifies about four times as many deletions
           as random review, but the text features add only one percentage point, and the random forest performs no
-          better. Most of the signal concerns the author. The share of posts deleted one at a time falls from
-          between 1.1% and 1.3% in the half of accounts with the fewest followers to 0.4% in the quarter with the
-          most, and it is 1.2% for 2026 candidates compared with 0.4% for sitting members. Table 6 gives the
-          coefficients of the non-text features. The largest is the follower count: accounts with more followers
-          delete less.</p>
-        <p class="tabletitle">Table 6. Coefficients of the non-text features in the regression with the words</p>
-        <table class="plain narrow">
-          <tr><th>Feature (standardized)</th><th class="num">Coefficient</th></tr>
-          <tr><td>Log of followers</td><td class="num">−0.275</td></tr>
-          <tr><td>Has a link</td><td class="num">−0.175</td></tr>
-          <tr><td>Log of length in words</td><td class="num">−0.152</td></tr>
-          <tr><td>Office: Senate (reference: House)</td><td class="num">−0.147</td></tr>
-          <tr><td>Office: unknown</td><td class="num">0.151</td></tr>
-          <tr><td>Has media</td><td class="num">0.135</td></tr>
-          <tr><td>Election cycle 2025–26 (reference: 2023–24)</td><td class="num">−0.091</td></tr>
-          <tr><td>Party: other (reference: Democrat)</td><td class="num">−0.012</td></tr>
-          <tr><td>Party: Republican</td><td class="num">0.009</td></tr>
+          better. Most of the signal concerns the author.</p>
+        <p>The penalized model has thousands of word coefficients and gives no standard errors. To show which
+          features of the post and its author are associated with deletion, Table 6 reports a separate logistic
+          regression of deletion on these features alone, without the words and without a penalty, fit to all
+          1,011,950 posts, with standard errors clustered by account.</p>
+        <p class="tabletitle">Table 6. Logistic regression of deletion on post and author features</p>
+        <table class="plain">
+          <tr><th>Feature</th><th class="num">Coefficient</th><th class="num">Std. error</th><th class="num">95% interval</th><th class="num"><i>p</i></th></tr>
+          <tr><td>Intercept</td><td class="num">−2.685</td><td class="num">0.287</td><td class="num">−3.248 to −2.121</td><td class="num">&lt;0.001</td></tr>
+          <tr><td>Has media</td><td class="num">0.236</td><td class="num">0.084</td><td class="num">0.071 to 0.400</td><td class="num">0.005</td></tr>
+          <tr><td>Has a link</td><td class="num">−0.364</td><td class="num">0.084</td><td class="num">−0.529 to −0.198</td><td class="num">&lt;0.001</td></tr>
+          <tr><td>Log of length in words</td><td class="num">−0.280</td><td class="num">0.040</td><td class="num">−0.358 to −0.201</td><td class="num">&lt;0.001</td></tr>
+          <tr><td>Log of followers</td><td class="num">−0.143</td><td class="num">0.025</td><td class="num">−0.192 to −0.095</td><td class="num">&lt;0.001</td></tr>
+          <tr><td>Election cycle 2025–26 (reference: 2023–24)</td><td class="num">−0.273</td><td class="num">0.126</td><td class="num">−0.519 to −0.026</td><td class="num">0.030</td></tr>
+          <tr><td>Party: Republican (reference: Democrat)</td><td class="num">0.131</td><td class="num">0.135</td><td class="num">−0.134 to 0.396</td><td class="num">0.332</td></tr>
+          <tr><td>Party: other</td><td class="num">−0.015</td><td class="num">0.351</td><td class="num">−0.703 to 0.672</td><td class="num">0.965</td></tr>
+          <tr><td>Office: Senate (reference: House)</td><td class="num">−0.462</td><td class="num">0.170</td><td class="num">−0.795 to −0.129</td><td class="num">0.007</td></tr>
+          <tr><td>Office: unknown</td><td class="num">0.689</td><td class="num">0.233</td><td class="num">0.233 to 1.146</td><td class="num">0.003</td></tr>
         </table>
+        <p class="note">Coefficients are log odds. Standard errors are clustered by account. 1,011,950 posts, 6,034 of
+          them deleted, from 2,553 accounts. McFadden pseudo R² = 0.026.</p>
+        <p>Posts from accounts with more followers are less likely to be deleted, as are longer posts, posts with a
+          link and posts from Senate accounts. Posts with media are more likely to be deleted. Posts from the
+          2025–26 cycle are less likely to have been deleted, which is consistent with their having had less time.
+          Party makes no clear difference: the coefficient for Republicans is small and its interval includes zero.
+          The low pseudo R² agrees with the prediction results: these features explain little of which posts are
+          deleted.</p>
       </div>
     </section>
 
@@ -307,7 +325,8 @@
       <div class="panel-body">
         <p>The topic model describes what a post is about but not how it is worded. Three classifiers test whether
           deleted posts are worded more harshly than kept posts by the same politician in the same month. All three
-          are pretrained transformer models of the BERT family that were fine-tuned on tweets. One estimates the
+          are pretrained transformer models of the BERT family. Two were fine-tuned on tweets and one on six emotion
+          datasets. One estimates the
           probability of offensive language and one the probability of negative sentiment (Barbieri et al., 2020;
           Loureiro et al., 2022), and one estimates the probability of anger (Hartmann, 2022). They are applied as
           published, without further training, after user names and links are replaced with placeholders as the
@@ -368,7 +387,7 @@
         <p>For posts deleted one at a time, predicting which post will be removed is of limited value: a model that
           reviews the riskiest 5% of posts identifies <span data-fill="top5"></span>% of the deletions. Monitoring accounts is more
           effective than monitoring posts. Candidates and accounts with few followers delete the largest share of
-          their posts, and posts published around an election are deleted most often, so these accounts and periods
+          their posts, and posts published around an election are deleted more often, so these accounts and periods
           should be archived first.</p>
       </div>
     </section>
