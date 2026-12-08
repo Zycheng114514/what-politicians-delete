@@ -145,7 +145,6 @@ p { margin: 0 0 10px; }
 /* bar lists made of page elements */
 .bar-row { display: grid; grid-template-columns: minmax(0, 13em) 1fr; gap: 12px; align-items: center;
   padding: 6px 0; }
-.bar-row.chosen .bar-label { font-weight: 650; }
 .bar-label { font-size: 14px; line-height: 1.35; }
 /* the bars share one scale: each bar is a share of the same space, and the values sit in a column after it */
 .bar-track { display: grid; grid-template-columns: minmax(0, 1fr) 9.5em; gap: 8px; align-items: center; }

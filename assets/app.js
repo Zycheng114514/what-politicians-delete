@@ -141,7 +141,7 @@ function fillTable(id, header, rows) {
 
 const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.toFixed(2)})`;
 
-// ---------- overview page: filter by role, all posts, kinds of deletion, account wipes by role ----------
+// ---------- overview page: filter by role, all posts, kinds of deletion ----------
 
 let role = "all";   // the group of politicians chosen in the filter
 // how each group is named inside a sentence
@@ -163,7 +163,6 @@ function setupRole() {
 function drawOverview() {
   drawPosts();
   drawKindsPie();
-  drawWipeGroups();
   drawMonthly();
 }
 
@@ -259,21 +258,6 @@ function barRow(label, width, value, count, color) {
   row.querySelector(".bar-value").textContent = value;
   row.querySelector(".bar-count").textContent = count;
   return row;
-}
-
-function drawWipeGroups() {
-  const host = document.getElementById("wipe-bars");
-  const largest = d3.max(SITE_DATA.wipe_groups, d => d.share);
-  host.replaceChildren(...SITE_DATA.wipe_groups.map(d => {
-    const row = barRow(d.name, 100 * d.share / largest, `${d.share.toFixed(1)}%`,
-                       `${comma(d.wiped)} of ${comma(d.accounts)}`);
-    row.classList.toggle("chosen", d.group === role);   // the group chosen in the filter
-    row.tabIndex = 0;
-    row.setAttribute("aria-label", `${d.name}: ${d.share}%, ${d.wiped} of ${comma(d.accounts)} accounts`);
-    hoverTip(row, [{ text: `${d.share.toFixed(1)}% deleted more than half of their posts`, strong: true },
-                   { text: `${comma(d.wiped)} of ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
-    return row;
-  }));
 }
 
 // ---------- overview: deletions found by checking 5% of posts (the slider page at its starting value) ----------

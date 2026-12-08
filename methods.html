@@ -70,7 +70,7 @@
             with every post <i>b</i> that the same account published in the next 24 hours by cosine similarity,
             <span class="eq">s(<i>a</i>, <i>b</i>) = <i>x<sub>a</sub></i> · <i>x<sub>b</sub></i> / (‖<i>x<sub>a</sub></i>‖ ‖<i>x<sub>b</sub></i>‖),</span>
             which is 1 when two posts use the same words and 0 when they share none. A deleted post whose highest
-            similarity is 0.8 or more is a correction. Figure 5 shows why the exact cut matters little.</li>
+            similarity is 0.8 or more is a correction. Figure 4 shows why the exact cut matters little.</li>
           <li><b>Account wipes.</b> An account with at least 20 posts that deleted more than half of them is an
             account wipe. All of its deleted posts are counted as one decision about the account, not as decisions
             about single posts.</li>
@@ -79,7 +79,7 @@
             all posts are dropped. For the posts deleted one at a time and the posts still online, this leaves
             1,011,950 posts and 27,460 distinct words.</li>
         </ol>
-        <h3>Figure 5. Deleted posts by similarity to the same account's posts in the next 24 hours</h3>
+        <h3>Figure 4. Deleted posts by similarity to the same account's posts in the next 24 hours</h3>
         <ul class="legend" id="similarity-legend"></ul>
         <p class="note"><span data-fill="simPosts"></span> deleted posts with at least three words. Account wipes
           are left out.</p>

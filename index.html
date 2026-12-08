@@ -81,7 +81,7 @@
               removed by wiping a whole account or correcting a post. <span data-fill="wipeShare"></span>% come from
               <span data-fill="wipeAccounts"></span> accounts that deleted more than half of their posts.
               <span data-fill="wipeCand2024"></span> of these accounts belong to 2024 candidates who are no longer
-              running for Congress, and none to a sitting member (Figure 1). Another
+              running for Congress, and none to a sitting member. Another
               <span data-fill="correctionShare"></span>% are corrections, posted again within a day.</p>
           </div>
           <div>
@@ -94,29 +94,18 @@
               (<span data-fill="rCasual"></span>) and endorsements (<span data-fill="rEndorse"></span>). Posts on
               contested issues, such as abortion, the border, and Israel and Gaza, are as common among them as among
               kept posts (<span data-fill="contestedMin"></span> to <span data-fill="contestedMax"></span> times)
-              (Figure 3). They cluster around elections: <span data-fill="nov2024Rate"></span>% of the posts from
+              (Figure 2). They cluster around elections: <span data-fill="nov2024Rate"></span>% of the posts from
               November 2024 were later deleted, against <span data-fill="singleRate"></span>% over the whole period
-              (Figure 2). A model can hardly tell them from kept posts: given one deleted and one kept post by the
+              (Figure 1). A model can hardly tell them from kept posts: given one deleted and one kept post by the
               same politician in the same month, it picks the deleted post <span data-fill="pairText"></span>% of the
-              time, against 50% by chance (Figure 4).</p>
+              time, against 50% by chance (Figure 3).</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="panel" id="wipes" aria-labelledby="wipes-title">
-      <h2 class="panel-title" id="wipes-title">Figure 1. Accounts that deleted more than half of their posts</h2>
-      <div class="panel-body">
-        <p class="note">Accounts with at least 20 posts, by the politician's role in October 2026.</p>
-        <div class="bars" id="wipe-bars"></div>
-        <p class="takeaway">No sitting member wiped an account, and <span data-fill="sittingOnline"></span>% of the
-          posts by sitting members are still online. <span data-fill="wipe90"></span> of the
-          <span data-fill="wipeAccounts"></span> wiped accounts deleted more than 90% of their posts.</p>
-      </div>
-    </section>
-
     <section class="panel" id="when" aria-labelledby="when-title">
-      <h2 class="panel-title" id="when-title">Figure 2. Share of posts later deleted one at a time, by month posted</h2>
+      <h2 class="panel-title" id="when-title">Figure 1. Share of posts later deleted one at a time, by month posted</h2>
       <div class="panel-body">
         <p class="note" id="monthly-note"></p>
         <div class="chart" id="monthly-chart"></div>
@@ -129,7 +118,7 @@
     </section>
 
     <section class="panel" id="what" aria-labelledby="what-title">
-      <h2 class="panel-title" id="what-title">Figure 3. Deleted vs. kept posts by topic, same politician and month</h2>
+      <h2 class="panel-title" id="what-title">Figure 2. Deleted vs. kept posts by topic, same politician and month</h2>
       <div class="panel-body">
         <p class="note">Posts deleted one at a time, all politicians. A value of 1 means a topic is as common among
           deleted posts as among kept posts. Gray bands mark contested issues.</p>
@@ -158,7 +147,7 @@
     </section>
 
     <section class="panel" id="predict" aria-labelledby="predict-title">
-      <h2 class="panel-title" id="predict-title">Figure 4. Deleted posts found by checking 5% of posts</h2>
+      <h2 class="panel-title" id="predict-title">Figure 3. Deleted posts found by checking 5% of posts</h2>
       <div class="panel-body">
         <p class="note">A logistic regression ranks posts by their risk of being deleted. It is tested on
           <span data-fill="testAccounts"></span> accounts it never saw, with <span data-fill="testDeleted"></span>
