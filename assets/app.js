@@ -161,31 +161,31 @@ function drawOverview() {
   drawMonthly();
 }
 
-// key numbers above the charts; the stripe on each tile is the color of the same part in figure 1
+// key numbers above the charts, in two groups; each dot is the color of the same part in figure 1
 function drawKpis() {
   const r = roles[role];
   const ofDeleted = n => `${Math.round(100 * n / r.deleted)}%`;
-  const tiles = [
-    ["Posts", comma(r.posts), `${comma(r.accounts)} accounts`, "var(--text-2)"],
-    ["Still online", share(r.posts - r.deleted, r.posts), `${comma(r.posts - r.deleted)} posts`, "var(--gray)"],
-    ["Deleted by the author", share(r.deleted, r.posts), `${comma(r.deleted)} posts`, "var(--red)"],
-    ["In account wipes", ofDeleted(r.wipe_posts),
-     `of deleted posts (${comma(r.wipe_posts)} posts, ${comma(r.wipe_accounts)} accounts)`, "var(--blue)"],
-    ["Deleted one at a time", ofDeleted(r.single), `of deleted posts (${comma(r.single)} posts)`, "var(--orange)"],
-    ["Corrections", ofDeleted(r.corrections), `of deleted posts (${comma(r.corrections)} posts)`, "var(--green)"],
-  ];
-  document.getElementById("kpis").replaceChildren(...tiles.map(tile => kpiTile(...tile)));
+  document.getElementById("kpis-posts").replaceChildren(
+    kpiTile("Posts", comma(r.posts), `${comma(r.accounts)} accounts`, "var(--text)"),
+    kpiTile("Still online", share(r.posts - r.deleted, r.posts), `${comma(r.posts - r.deleted)} posts`, "var(--gray)"),
+    kpiTile("Deleted by the author", share(r.deleted, r.posts), `${comma(r.deleted)} posts`, "var(--red)"));
+  document.getElementById("kpis-kinds").replaceChildren(
+    kpiTile("Account wipes", ofDeleted(r.wipe_posts),
+            `${comma(r.wipe_posts)} posts, ${comma(r.wipe_accounts)} accounts`, "var(--blue)"),
+    kpiTile("One at a time", ofDeleted(r.single), `${comma(r.single)} posts`, "var(--orange)"),
+    kpiTile("Corrections", ofDeleted(r.corrections), `${comma(r.corrections)} posts`, "var(--green)"));
 }
 
-// one key number: label, value, a line of detail, and the color of its stripe
+// one key number: label with a colored dot, value, and a line of detail
 function kpiTile(label, value, sub, color) {
   const tile = document.createElement("div");
   tile.className = "kpi";
-  tile.style.borderLeftColor = color;
-  tile.innerHTML = '<div class="kpi-label"></div><div class="kpi-value"></div><div class="kpi-sub"></div>';
-  tile.children[0].textContent = label;
-  tile.children[1].textContent = value;
-  tile.children[2].textContent = sub;
+  tile.innerHTML = '<div class="kpi-label"><span class="kpi-dot"></span><span></span></div>' +
+                   '<div class="kpi-value"></div><div class="kpi-sub"></div>';
+  tile.querySelector(".kpi-dot").style.background = color;
+  tile.querySelector(".kpi-label span:last-child").textContent = label;
+  tile.querySelector(".kpi-value").textContent = value;
+  tile.querySelector(".kpi-sub").textContent = sub;
   return tile;
 }
 
@@ -571,7 +571,7 @@ function updateArchivist(share) {
   document.getElementById("review-day").textContent =
     `That is about ${comma(Math.round(share / 100 * gains.posts_per_day))} posts a day across the ` +
     `${comma(gains.all_accounts)} accounts studied here (account wipes not counted).`;
-  // the share of deletions each way of choosing posts finds; the stripes are the colors of the lines below
+  // the share of deletions each way of choosing posts finds; the dots are the colors of the lines below
   document.getElementById("readout").replaceChildren(...gainSeries.map(s => kpiTile(
     s.name, `${found(s.key, i).toFixed(1)}%`,
     `${comma(Math.round(found(s.key, i) * gains.test_deleted / 100))} of ${comma(gains.test_deleted)} deletions found`,
@@ -772,7 +772,7 @@ function drawTopics() {
 // width of a row label in pixels, measured in bold because a highlighted row is bold
 const measure = document.createElement("canvas").getContext("2d");
 function textWidth(text) {
-  measure.font = 'bold 13px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  measure.font = 'bold 13px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   return measure.measureText(text).width;
 }
 
@@ -848,7 +848,7 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
 // ---------- start: each page runs only the parts it has ----------
 
 const has = id => document.getElementById(id) !== null;
-if (has("kpis")) { setupRole(); drawOverview(); }
+if (has("kpis-posts")) { setupRole(); drawOverview(); }
 if (has("found-bars")) drawFound();
 if (has("similarity-chart")) drawSimilarity();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
