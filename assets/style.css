@@ -104,6 +104,8 @@ p { margin: 0 0 10px; }
 .report { max-width: 940px; margin: 0 auto; }
 .report table.plain { margin: 4px 0 12px; }
 .report table.plain td { vertical-align: top; padding-right: 14px; }
+.report table.narrow { width: auto; min-width: 360px; }
+.report table.cases td:nth-child(3) { white-space: normal; }
 .tabletitle { font-size: 14px; font-weight: 650; margin: 12px 0 2px; }
 .eq { display: block; text-align: center; font: 17px/1.6 "STIX Two Text", Cambria, Georgia, "Times New Roman", serif;
   margin: 8px 0 10px; overflow-x: auto; }

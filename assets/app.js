@@ -778,6 +778,15 @@ function drawTopics() {
     rows.map(r => [r.name, r.ratio.toFixed(2), `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
 }
 
+// methods: every K-means cluster with its pooled and its matched ratio
+function drawKmeansTable() {
+  const cell = (c, view) =>
+    `${c[`ratio_${view}`].toFixed(2)} (${c[`low_${view}`].toFixed(2)} to ${c[`high_${view}`].toFixed(2)})`;
+  fillTable("kmeans-table", ["Cluster", "Posts", "All posts pooled", "Same politician and month"],
+    SITE_DATA.kmeans.slice().sort((a, b) => b.ratio_pooled - a.ratio_pooled)
+      .map(c => [c.name, comma(c.posts), cell(c, "pooled"), cell(c, "within")]));
+}
+
 // overview: share of posts that are clearly offensive, angry or negative, deleted ÷ kept
 function drawTone() {
   const rows = SITE_DATA.tone.measures.map(d => ({
@@ -903,6 +912,7 @@ if (has("posts-bar")) { setupRole(); drawOverview(); }
 if (has("found-bars")) drawFound();
 if (has("reactions-chart") && SITE_DATA.engagement) drawReactions();
 if (has("who-role-bars") && who) drawWho();
+if (has("kmeans-table")) drawKmeansTable();
 if (has("tone-chart") && SITE_DATA.tone) drawTone();
 if (has("similarity-chart")) drawSimilarity();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
