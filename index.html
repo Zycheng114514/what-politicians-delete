@@ -74,38 +74,31 @@
     <section class="panel" id="findings" aria-labelledby="findings-title">
       <h2 class="panel-title" id="findings-title">Main results</h2>
       <div class="panel-body">
-        <p class="headline">Mostly cleaning up. <span data-fill="cleanupShare"></span>% of the deleted posts were
-          removed by wiping a whole account or correcting a post, and the posts deleted one at a time are hard to
-          tell apart from kept posts.</p>
         <div class="points">
           <div>
-            <h3>How posts were deleted</h3>
-            <p><span data-fill="wipeShare"></span>% of the <span data-fill="deleted"></span> deleted posts come from
+            <h3>Most deletion is cleaning up</h3>
+            <p><span data-fill="cleanupShare"></span>% of the <span data-fill="deleted"></span> deleted posts were
+              removed by wiping a whole account or correcting a post. <span data-fill="wipeShare"></span>% come from
               <span data-fill="wipeAccounts"></span> accounts that deleted more than half of their posts.
               <span data-fill="wipeCand2024"></span> of these accounts belong to 2024 candidates who are no longer
               running for Congress, and none to a sitting member (Figure 1). Another
-              <span data-fill="correctionShare"></span>% are corrections, posted again within a day. Only
-              <span data-fill="singleShare"></span>%, or <span data-fill="selectivePosts"></span> posts, were deleted
-              one at a time. That is <span data-fill="singleRate"></span>% of all posts.</p>
+              <span data-fill="correctionShare"></span>% are corrections, posted again within a day.</p>
           </div>
           <div>
-            <h3>What was deleted one at a time</h3>
-            <p>Compared with kept posts by the same politician in the same month, deleted posts are more often town
-              hall and event notices (<span data-fill="townHalls"></span> times as common), casual remarks
+            <h3>The <span data-fill="selectivePosts"></span> posts deleted one at a time are routine posts, not
+              positions</h3>
+            <p>These posts are <span data-fill="singleShare"></span>% of the deleted posts and
+              <span data-fill="singleRate"></span>% of all posts. Compared with kept posts by the same politician in
+              the same month, they are more often town hall and event notices
+              (<span data-fill="townHalls"></span> times as common), casual remarks
               (<span data-fill="rCasual"></span>) and endorsements (<span data-fill="rEndorse"></span>). Posts on
-              contested issues, such as abortion, the border, and Israel and Gaza, are as common among deleted posts
-              as among kept posts (<span data-fill="contestedMin"></span> to <span data-fill="contestedMax"></span>
-              times) (Figure 3). Timing also matters: <span data-fill="nov2024Rate"></span>% of the posts
-              from November 2024, the election month, were later deleted, against
-              <span data-fill="singleRate"></span>% over the whole period (Figure 2).</p>
-          </div>
-          <div>
-            <h3>Whether deletion can be predicted</h3>
-            <p>Only weakly. A logistic regression that checks the 5% of posts it rates riskiest finds
-              <span data-fill="top5"></span>% of the single deletions, against 5% for random checks, and
-              <span data-fill="top5Meta"></span>% without reading the words of the posts (Figure 4). Given one deleted
-              and one kept post by the same politician in the same month, it picks the deleted post
-              <span data-fill="pairText"></span>% of the time, against 50% by chance.</p>
+              contested issues, such as abortion, the border, and Israel and Gaza, are as common among them as among
+              kept posts (<span data-fill="contestedMin"></span> to <span data-fill="contestedMax"></span> times)
+              (Figure 3). They cluster around elections: <span data-fill="nov2024Rate"></span>% of the posts from
+              November 2024 were later deleted, against <span data-fill="singleRate"></span>% over the whole period
+              (Figure 2). A model can hardly tell them from kept posts: given one deleted and one kept post by the
+              same politician in the same month, it picks the deleted post <span data-fill="pairText"></span>% of the
+              time, against 50% by chance (Figure 4).</p>
           </div>
         </div>
       </div>

@@ -112,7 +112,7 @@ p { margin: 0 0 10px; }
 /* main results: one sentence, then three numbered points one below another */
 .headline { font-size: 19px; line-height: 1.35; font-weight: 650; letter-spacing: -0.01em; margin: 2px 0 12px; }
 .points { counter-reset: point; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
-.points > div { counter-increment: point; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2px 20px;
+.points > div { counter-increment: point; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 2px 24px;
   border-top: 1px solid var(--line); padding: 9px 0; }
 .points h3 { font-size: 14px; font-weight: 650; color: var(--text); margin: 0; }
 .points h3::before { content: counter(point) ". "; }
