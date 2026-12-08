@@ -175,23 +175,32 @@
           (<span data-fill="rPrices"></span>), veterans (<span data-fill="rVeterans"></span>) and holidays
           (<span data-fill="rHoliday"></span>) are less common among deleted posts.</p>
         <details>
-          <summary>How the chart is made</summary>
-          <p>Each deleted post is compared with up to five kept posts by the same politician in the same month, so a
-            few politicians who delete a lot cannot drive the result. The line around each dot is a 95% interval from
-            resampling accounts. <span data-fill="stmShown"></span> of the <span data-fill="stmK"></span> topics of a
-            structural topic model are shown. The other <span data-fill="stmHidden"></span> mix unrelated posts or
-            come from a single campaign.</p>
-        </details>
-        <details>
           <summary>Show the numbers</summary>
           <table id="topics-table"></table>
         </details>
-        <p class="note">The <a href="compare.html">Topics</a> page compares this result with all posts pooled.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="who" aria-labelledby="who-title">
+      <h2 class="panel-title" id="who-title">Figure 5. Who deleted posts one at a time</h2>
+      <div class="panel-body">
+        <p class="note">Share of an account group's posts that were deleted one at a time, all politicians. Accounts
+          are split into four equal groups by their number of followers.</p>
+        <h3>By the politician's role</h3>
+        <div class="bars" id="who-role-bars"></div>
+        <h3>By number of followers</h3>
+        <div class="bars" id="who-follower-bars"></div>
+        <p class="takeaway"><span data-fill="whoNever"></span>% of the accounts never deleted a single post, and the
+          <span data-fill="whoTopN"></span> accounts with the most deletions made
+          <span data-fill="whoTopShare"></span>% of them. Candidates and accounts with fewer followers delete a larger
+          share of their posts. There are exceptions: <span data-fill="whoHeavy"></span> of the
+          <span data-fill="whoLarge"></span> accounts with more than 100,000 followers deleted over 10% of their
+          posts. None of them belongs to a sitting member.</p>
       </div>
     </section>
 
     <section class="panel" id="predict" aria-labelledby="predict-title">
-      <h2 class="panel-title" id="predict-title">Figure 5. Deleted posts found by checking 5% of posts</h2>
+      <h2 class="panel-title" id="predict-title">Figure 6. Deleted posts found by checking 5% of posts</h2>
       <div class="panel-body">
         <p class="note">A logistic regression ranks posts by their risk of being deleted. It is tested on
           <span data-fill="testAccounts"></span> accounts it never saw, with <span data-fill="testDeleted"></span>
@@ -206,24 +215,6 @@
           higher score <span data-fill="pairText"></span>% of the time, against 50% for a coin flip.
           The <a href="predict.html">Slider and quiz</a> page shows other shares of posts checked and turns the same
           task into a quiz.</p>
-      </div>
-    </section>
-
-    <section class="panel" id="who" aria-labelledby="who-title">
-      <h2 class="panel-title" id="who-title">Figure 6. Who deleted posts one at a time</h2>
-      <div class="panel-body">
-        <p class="note">Share of an account group's posts that were deleted one at a time, all politicians. Accounts
-          are split into four equal groups by their number of followers.</p>
-        <h3>By the politician's role</h3>
-        <div class="bars" id="who-role-bars"></div>
-        <h3>By number of followers</h3>
-        <div class="bars" id="who-follower-bars"></div>
-        <p class="takeaway"><span data-fill="whoNever"></span>% of the accounts never deleted a single post, and the
-          <span data-fill="whoTopN"></span> accounts with the most deletions made
-          <span data-fill="whoTopShare"></span>% of them. Candidates and accounts with fewer followers delete a larger
-          share of their posts. There are exceptions: <span data-fill="whoHeavy"></span> of the
-          <span data-fill="whoLarge"></span> accounts with more than 100,000 followers deleted over 10% of their
-          posts. None of them belongs to a sitting member.</p>
       </div>
     </section>
   </div>
