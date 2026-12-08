@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods | What Do Politicians Delete?</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <p class="site"><a href="index.html">What Do Politicians Delete?</a></p>
+    <p class="byline">Zhiyang (Chris) Cheng</p>
+    <nav aria-label="Pages">
+      <a href="index.html">Overview</a>
+      <a href="compare.html">1. Topics</a>
+      <a href="archive.html">2. Watchdog slider</a>
+      <a href="quiz.html">3. Quiz</a>
+      <a href="methods.html" aria-current="page">Methods</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 class="page-title">Data, methods and references</h1>
+  <div class="panels">
+    <div class="stack">
+      <section class="panel">
+        <h2 class="panel-title">Question</h2>
+        <div class="panel-body">
+          <p>Deleting a post is one way politicians control what the public can see of them (Meeks, 2018). The
+            dashboard shows what members of Congress and congressional candidates deleted on X, and whether a watchdog
+            could tell in advance which posts would be deleted.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Data</h2>
+        <div class="panel-body">
+          <p><span data-fill="posts"></span> original posts (no reposts, replies or quotes) from
+            <span data-fill="accounts"></span> X accounts, September 2023 to October 2026, collected by Junkipedia
+            (Algorithmic Transparency Institute, 2026). Sitting members and 2026 candidates come from its US Congress
+            2026 list, and 2024 candidates from the Candidata 2024 list (National Conference on Citizenship, 2024).</p>
+          <p>Every post was checked on X from October 15 to 21, 2026. <span data-fill="deleted"></span> had been
+            deleted by their authors. Posts lost because a whole account was suspended or deactivated are left
+            out.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Kinds of deletion</h2>
+        <div class="panel-body">
+          <p>An account wipe is an account with at least 20 posts that deleted more than half of them. A correction is
+            a deleted post that the same account posted again within 24 hours with nearly the same words.</p>
+          <p>Corrections are found with TF-IDF. Each post becomes a list of word weights. A word gets more weight when
+            it is frequent in the post and rare across all posts, so "rsvp" says more about a post than "today". The
+            weights of each deleted post are compared with those of the same account's posts from the next 24 hours.
+            Cosine similarity is 1 when two posts use the same words and 0 when they share none. A deleted post with a
+            similarity of 0.8 or more to a later post counts as a correction.</p>
+          <h3>Figure 6. Deleted posts by similarity to the same account's posts in the next 24 hours</h3>
+          <ul class="legend" id="similarity-legend"></ul>
+          <p class="note"><span data-fill="simPosts"></span> deleted posts with at least three words. Account wipes
+            are left out.</p>
+          <div class="chart" id="similarity-chart"></div>
+          <details>
+            <summary>Show the numbers</summary>
+            <table id="similarity-table"></table>
+          </details>
+          <p>Deleted posts fall into two separate groups, so the exact cut matters little. In a random sample of 30
+            corrections, all were re-posts with small edits.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Limitations</h2>
+        <div class="panel-body">
+          <p>The data cannot show why a post was deleted. A post deleted before Junkipedia first collected it is not
+            in the data, so very quick deletions are undercounted. Deletion dates are unknown, so a post from 2023 had
+            more time to be deleted than one from 2026. Posts from the 2024 candidate list were collected only through
+            December 2024. The intervals for the topic model do not include the model's own uncertainty about each
+            post's topics.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel">
+        <h2 class="panel-title">K-means clustering</h2>
+        <div class="panel-body">
+          <p>Truncated SVD, a version of PCA for TF-IDF word weights, reduces each post to 100 numbers. K-means then
+            puts posts with similar numbers into groups, without knowing which posts were deleted.</p>
+          <p>Posts do not fall into sharp groups. With 4 to 20 groups, the silhouette score stayed below 0.05, where 1
+            means groups are clearly apart and 0 means they overlap. The elbow plot, which shows how much each extra
+            group tightens the groups, had no clear bend. The dashboard uses 10 groups, few enough to name. Each group
+            was named after reading 20 of its posts.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Matched sample</h2>
+        <div class="panel-body">
+          <p>Politicians differ a lot in how much they delete, so comparing all deleted posts with all kept posts
+            mixes up who posted with what was posted. The matched sample pairs each deleted post with up to five kept
+            posts by the same politician in the same month: <span data-fill="matchedDeleted"></span> deleted and
+            <span data-fill="matchedKept"></span> kept posts from <span data-fill="matchedAccounts"></span>
+            accounts.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Structural topic model</h2>
+        <div class="panel-body">
+          <p>K-means puts each post in one group. A topic model such as LDA treats each post as a mix of topics
+            instead. The structural topic model extends LDA so that topic shares can also depend on whether a post was
+            deleted, the author's party and the election cycle (Roberts et al., 2019).</p>
+          <p>The model has <span data-fill="stmK"></span> topics and is fit on the matched sample. That number
+            predicted held-out posts best among 10 to 60 topics on a similar sample. Each topic was named from its top
+            words and example posts.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Logistic regression</h2>
+        <div class="panel-body">
+          <p>The model estimates each post's chance of being deleted from its words, whether it has a link or media,
+            its length, and the author's party, office, followers and election cycle. It was trained on 75% of
+            accounts and tested on the other 25%, so every test post comes from a politician the model never saw.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Validation</h2>
+        <div class="panel-body">
+          <p>All prediction results come from accounts the model never saw. A random forest, which combines many
+            decision trees, found fewer deletions in the riskiest 5% of posts (18%, against
+            <span data-fill="top5"></span>% for the logistic regression), so the dashboard uses the logistic
+            regression.</p>
+          <p>The 95% intervals come from resampling whole accounts 1,000 times, so a difference that depends on a few
+            accounts gets a wide interval. K-means and the topic model group posts in different ways. Within the same
+            politician and month, both find event notices more common among deleted posts and holiday posts less
+            common.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel span-2">
+      <h2 class="panel-title">References</h2>
+      <div class="panel-body refs">
+        <p>Algorithmic Transparency Institute. (2026). <i>Junkipedia</i> [Data set]. National Conference on
+          Citizenship. Retrieved October 14, 2026, from <a href="https://www.junkipedia.org">https://www.junkipedia.org</a></p>
+        <p>Meeks, L. (2018). Tweeted, deleted: Theoretical, methodological, and ethical considerations for examining
+          politicians' deleted tweets. <i>Information, Communication &amp; Society, 21</i>(1), 1–13.
+          <a href="https://doi.org/10.1080/1369118X.2016.1257041">https://doi.org/10.1080/1369118X.2016.1257041</a></p>
+        <p>National Conference on Citizenship. (2024). <i>Candidata 2024</i> [Data set].
+          <a href="https://www.candidata24.org">https://www.candidata24.org</a></p>
+        <p>Roberts, M. E., Stewart, B. M., &amp; Tingley, D. (2019). stm: An R package for structural topic models.
+          <i>Journal of Statistical Software, 91</i>(2), 1–40.
+          <a href="https://doi.org/10.18637/jss.v091.i02">https://doi.org/10.18637/jss.v091.i02</a></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="data/site_data.js"></script>
+<script src="data/stm_topics.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

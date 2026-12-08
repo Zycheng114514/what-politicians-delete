@@ -1,6 +1,6 @@
 # What Do Politicians Delete?
 
-An interactive site about what U.S. members of Congress and congressional candidates removed from public view on X from 2023 to 2026, and whether a watchdog could predict it. The overview page links to three parts: a quiz, a slider for how many posts an archive can check, and a comparison of what kinds of posts politicians remove.
+A dashboard of what U.S. members of Congress and congressional candidates deleted on X from 2023 to 2026, and whether a watchdog could predict it. The overview shows the key numbers and five figures, with a filter by the politician's role. Three more pages are interactive: a comparison of what kinds of posts politicians remove, a slider for how many posts a watchdog can check, and a quiz. A methods page has the data, methods and references.
 
 Live site: https://zycheng114514.github.io/what-politicians-delete/
 

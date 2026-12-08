@@ -1,4 +1,4 @@
-// Concept Showcase: fills the numbers in the text and draws the interactive parts.
+// Concept Showcase dashboard: fills the numbers in the text and draws the charts and controls.
 // Data: SITE_DATA (code/06_showcase_data.py), STM_DATA (code/07_stm_topics.R), QUIZ (data/quiz.js).
 
 const comma = d3.format(",");
@@ -7,31 +7,29 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 const colors = { model: "var(--blue)", meta: "var(--orange)", random: "var(--gray)", you: "var(--orange)",
                  more: "var(--red)", less: "var(--blue)", same: "var(--gray)" };
 
+// topics and K-means groups on contested political issues
+const CONTESTED = new Set(["Rights, abortion and the courts", "Israel, Gaza and Ukraine", "Trump, Biden and Harris",
+  "Border and immigration", "Media appearances and investigations", "Trump and his administration",
+  "Biden administration and the border"]);
+
 // ---------- numbers used in the text: every <span data-fill="name"> gets facts[name] ----------
 
 const kinds = Object.fromEntries(SITE_DATA.kinds.map(k => [k.kind, k]));
-const groups = Object.fromEntries(SITE_DATA.wipe_groups.map(g => [g.group, g]));
-const roles = Object.fromEntries(SITE_DATA.roles.map(r => [r.group, r]));
+const roles = Object.fromEntries(SITE_DATA.roles.map(r => [r.group, r]));   // all, sitting, cand2026, cand2024
 const gains = SITE_DATA.gains;
 const at5 = gains.reviewed.indexOf(5);
-const topic = name => STM_DATA.topics.find(t => t.name === name);
-const ratio = name => topic(name).ratio.toFixed(2);
+const ratio = name => STM_DATA.topics.find(t => t.name === name).ratio.toFixed(2);
+const contestedRatios = STM_DATA.topics.filter(t => CONTESTED.has(t.name)).map(t => t.ratio);
 const months = Object.fromEntries(SITE_DATA.monthly.map(d => [d.month, d]));
 
 const facts = {
   posts: comma(SITE_DATA.summary.posts),
   accounts: comma(SITE_DATA.summary.accounts),
   deleted: comma(SITE_DATA.summary.deleted),
-  onlinePct: (100 - 100 * SITE_DATA.summary.deleted / SITE_DATA.summary.posts).toFixed(1),
   wipeAccounts: comma(kinds["Account wipe"].accounts),
   wipe90: comma(SITE_DATA.account_shares.over_90),
   wipeShare: Math.round(kinds["Account wipe"].share_of_deleted),
-  correctionShare: Math.round(kinds["Correction"].share_of_deleted),
   selectivePosts: comma(kinds["Selective deletion"].deleted_posts),
-  selectivePct: (100 * kinds["Selective deletion"].deleted_posts / SITE_DATA.summary.posts).toFixed(1),
-  cand2024Wiped: comma(groups.cand2024.wiped),
-  cand2024Accounts: comma(groups.cand2024.accounts),
-  sittingAccounts: comma(groups.sitting.accounts),
   sittingOnline: roles.sitting.online_share.toFixed(1),
   sittingSingle: roles.sitting.single_rate.toFixed(1),
   cand2026Single: roles.cand2026.single_rate.toFixed(1),
@@ -48,18 +46,11 @@ const facts = {
   townHalls: ratio("Town halls and live events"),
   rCasual: ratio("Casual remarks"),
   rEndorse: ratio("Endorsements and party"),
-  rAbortion: ratio("Rights, abortion and the courts"),
-  rIsrael: ratio("Israel, Gaza and Ukraine"),
-  rTrump: ratio("Trump, Biden and Harris"),
-  rBorder: ratio("Border and immigration"),
-  rMedia: ratio("Media appearances and investigations"),
+  contestedMin: d3.min(contestedRatios).toFixed(2),
+  contestedMax: d3.max(contestedRatios).toFixed(2),
   rPrices: ratio("Prices and inflation"),
   rVeterans: ratio("Veterans and commemorations"),
   rHoliday: ratio("Holiday and religious greetings"),
-  novRate: months["2024-11"].rate.toFixed(1),
-  novAccounts: comma(months["2024-11"].accounts),
-  junDeleted: comma(months["2026-06"].deleted),
-  junTop: comma(months["2026-06"].top_account),
   stmK: STM_DATA.k,
   stmShown: STM_DATA.topics.length,
   stmHidden: STM_DATA.k - STM_DATA.topics.length,
@@ -144,12 +135,65 @@ function fillTable(id, header, rows) {
 
 const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.toFixed(2)})`;
 
-// ---------- overview page: all posts, kinds of deletion and account wipes by role ----------
+// ---------- overview page: filter by role, key numbers, kinds of deletion, account wipes by role ----------
+
+let role = "all";   // the group of politicians chosen in the filter
+// how each group is named inside a sentence
+const roleWords = { all: "all politicians", sitting: "sitting members of Congress",
+                    cand2026: "2026 candidates who are not in Congress",
+                    cand2024: "2024 candidates who are not in Congress and not running in 2026" };
+const share = (n, total, digits = 1) => `${(100 * n / total).toFixed(digits)}%`;
+
+function setupRole() {
+  const select = document.getElementById("role");
+  role = select.value;   // a reloaded page can come back with a group already chosen
+  select.addEventListener("change", () => {
+    role = select.value;
+    drawOverview();
+  });
+}
+
+// the parts of the overview that follow the filter
+function drawOverview() {
+  drawKpis();
+  drawKinds();
+  drawWipeGroups();
+  drawMonthly();
+}
+
+// key numbers above the charts; the stripe on each tile is the color of the same part in figure 1
+function drawKpis() {
+  const r = roles[role];
+  const ofDeleted = n => `${Math.round(100 * n / r.deleted)}%`;
+  const tiles = [
+    ["Posts", comma(r.posts), `${comma(r.accounts)} accounts`, "var(--text-2)"],
+    ["Still online", share(r.posts - r.deleted, r.posts), `${comma(r.posts - r.deleted)} posts`, "var(--gray)"],
+    ["Deleted by the author", share(r.deleted, r.posts), `${comma(r.deleted)} posts`, "var(--red)"],
+    ["In account wipes", ofDeleted(r.wipe_posts),
+     `of deleted posts (${comma(r.wipe_posts)} posts, ${comma(r.wipe_accounts)} accounts)`, "var(--blue)"],
+    ["Deleted one at a time", ofDeleted(r.single), `of deleted posts (${comma(r.single)} posts)`, "var(--orange)"],
+    ["Corrections", ofDeleted(r.corrections), `of deleted posts (${comma(r.corrections)} posts)`, "var(--green)"],
+  ];
+  document.getElementById("kpis").replaceChildren(...tiles.map(tile => kpiTile(...tile)));
+}
+
+// one key number: label, value, a line of detail, and the color of its stripe
+function kpiTile(label, value, sub, color) {
+  const tile = document.createElement("div");
+  tile.className = "kpi";
+  tile.style.borderLeftColor = color;
+  tile.innerHTML = '<div class="kpi-label"></div><div class="kpi-value"></div><div class="kpi-sub"></div>';
+  tile.children[0].textContent = label;
+  tile.children[1].textContent = value;
+  tile.children[2].textContent = sub;
+  return tile;
+}
 
 // a bar split into parts: [{name, count, label, color, detail}]; the legend repeats each part's share
 function segmentBar(barId, legendId, parts) {
   const bar = document.getElementById(barId);
-  for (const p of parts) {
+  bar.replaceChildren();
+  for (const p of parts.filter(p => p.count > 0)) {
     const part = document.createElement("div");
     part.className = "segment";
     part.style.background = p.color;
@@ -167,18 +211,26 @@ function segmentBar(barId, legendId, parts) {
 }
 
 function drawKinds() {
-  const total = SITE_DATA.summary.posts, deleted = SITE_DATA.summary.deleted;
+  const r = roles[role];
+  const who = role === "all" ? "" : ` by ${roleWords[role]}`;
+  document.getElementById("status-caption").textContent = `All ${comma(r.posts)} posts${who}`;
+  document.getElementById("kinds-caption").textContent = `The ${comma(r.deleted)} deleted posts${who}`;
   segmentBar("status-bar", "status-legend", [
-    { name: "Still online", count: total - deleted, label: `${facts.onlinePct}%`, color: "var(--gray)" },
-    { name: "Deleted by the author", count: deleted, label: `${(100 * deleted / total).toFixed(1)}%`,
-      color: "var(--red)" },
+    { name: "Still online", count: r.posts - r.deleted, label: share(r.posts - r.deleted, r.posts),
+      color: "var(--gray)" },
+    { name: "Deleted by the author", count: r.deleted, label: share(r.deleted, r.posts), color: "var(--red)" },
   ]);
-  const names = { "Account wipe": "Account wipes", "Selective deletion": "Deleted one at a time",
-                  "Correction": "Corrections" };
-  const fills = ["var(--blue)", "var(--orange)", "var(--green)"];
-  segmentBar("kinds-bar", "kinds-legend", SITE_DATA.kinds.map((k, i) => ({
-    name: names[k.kind], count: k.deleted_posts, label: `${Math.round(k.share_of_deleted)}%`, color: fills[i],
-    detail: `${comma(k.accounts)} accounts` })));
+  const ofDeleted = n => `${Math.round(100 * n / r.deleted)}%`;
+  // the number of accounts behind each kind is known for all politicians, and for account wipes in every group
+  const accounts = kind => (role === "all" ? `${comma(kinds[kind].accounts)} accounts` : "");
+  segmentBar("kinds-bar", "kinds-legend", [
+    { name: "Account wipes", count: r.wipe_posts, label: ofDeleted(r.wipe_posts), color: "var(--blue)",
+      detail: `${comma(r.wipe_accounts)} accounts` },
+    { name: "Deleted one at a time", count: r.single, label: ofDeleted(r.single), color: "var(--orange)",
+      detail: accounts("Selective deletion") },
+    { name: "Corrections", count: r.corrections, label: ofDeleted(r.corrections), color: "var(--green)",
+      detail: accounts("Correction") },
+  ]);
   fitKindLabels();
 }
 
@@ -191,13 +243,13 @@ function fitKindLabels() {
   }
 }
 
-// one row of a horizontal bar list: label, bar, value and a muted count (width in % of the track)
+// one row of a horizontal bar list: label, bar (width in % of the space for bars), value and a muted count
 function barRow(label, width, value, count, color) {
   const row = document.createElement("div");
   row.className = "bar-row";
   row.innerHTML = '<span class="bar-label"></span>' +
-                  '<span class="bar-track"><span class="bar"></span><span class="bar-value"></span>' +
-                  '<span class="bar-count"></span></span>';
+                  '<span class="bar-track"><span class="bar-space"><span class="bar"></span></span>' +
+                  '<span class="bar-text"><span class="bar-value"></span> <span class="bar-count"></span></span></span>';
   row.querySelector(".bar-label").textContent = label;
   row.querySelector(".bar").style.width = `${width}%`;
   if (color) row.querySelector(".bar").style.background = color;
@@ -209,16 +261,16 @@ function barRow(label, width, value, count, color) {
 function drawWipeGroups() {
   const host = document.getElementById("wipe-bars");
   const largest = d3.max(SITE_DATA.wipe_groups, d => d.share);
-  for (const d of SITE_DATA.wipe_groups) {
-    // 70% of the track at most, so the value fits after the longest bar
-    const row = barRow(d.name, 70 * d.share / largest, `${d.share.toFixed(1)}%`,
+  host.replaceChildren(...SITE_DATA.wipe_groups.map(d => {
+    const row = barRow(d.name, 100 * d.share / largest, `${d.share.toFixed(1)}%`,
                        `${comma(d.wiped)} of ${comma(d.accounts)}`);
+    row.classList.toggle("chosen", d.group === role);   // the group chosen in the filter
     row.tabIndex = 0;
     row.setAttribute("aria-label", `${d.name}: ${d.share}%, ${d.wiped} of ${comma(d.accounts)} accounts`);
     hoverTip(row, [{ text: `${d.share.toFixed(1)}% deleted more than half of their posts`, strong: true },
                    { text: `${comma(d.wiped)} of ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
-    host.append(row);
-  }
+    return row;
+  }));
 }
 
 // ---------- overview: deletions found by checking 5% of posts (the slider page at its starting value) ----------
@@ -227,7 +279,7 @@ function drawFound() {
   const rows = gainSeries.slice().reverse().map(s => ({ ...s, share: found(s.key, at5) }));
   const largest = d3.max(rows, r => r.share);
   document.getElementById("found-bars").replaceChildren(...rows.map(r =>
-    barRow(r.name, 70 * r.share / largest, `${Math.round(r.share)}%`,
+    barRow(r.name, 100 * r.share / largest, `${Math.round(r.share)}%`,
            `${comma(Math.round(r.share * gains.test_deleted / 100))} of ${comma(gains.test_deleted)}`, r.color)));
 }
 
@@ -287,49 +339,56 @@ function drawSimilarity() {
 // ---------- overview: share of posts deleted one at a time, by month posted ----------
 
 const monthName = d3.utcFormat("%b %Y");
+const monthDate = month => new Date(`${month}-01T00:00:00Z`);
 
 function drawMonthly() {
   const host = document.getElementById("monthly-chart");
-  const data = SITE_DATA.monthly.map(d => ({ ...d, date: new Date(`${d.month}-01T00:00:00Z`) }));
+  const rows = role === "all" ? SITE_DATA.monthly : SITE_DATA.monthly_by_role[role];
+  const data = rows.map(d => ({ ...d, date: monthDate(d.month) }));
   const width = Math.max(host.clientWidth, 280);
-  const narrow = width < 560;
   const height = Math.round(Math.max(240, Math.min(320, width * 0.5)));
   const m = { top: 34, right: 16, bottom: 44, left: 44 };
-  const x = d3.scaleUtc(d3.extent(data, d => d.date), [m.left, width - m.right]);
-  const y = d3.scaleLinear([0, 1.5], [height - m.bottom, m.top]);
+  // the same months for every group, so the lines can be compared when the filter changes
+  const x = d3.scaleUtc(d3.extent(SITE_DATA.monthly, d => monthDate(d.month)), [m.left, width - m.right]);
+  const top = Math.max(1.5, Math.ceil(2 * d3.max(data, d => d.rate)) / 2);
+  const y = d3.scaleLinear([0, top], [height - m.bottom, m.top]);
+  const step = top > 2 ? 1 : 0.5;
+  const ticks = d3.range(step, top + 0.01, step);
   const at = month => data.find(d => d.month === month);
+  const highest = d3.greatest(data, d => d.rate);
 
   const svg = d3.create("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
-    .attr("aria-label", "Share of posts later deleted one at a time, by month posted");
-  svg.append("g").attr("class", "grid").selectAll("line").data([0.5, 1, 1.5]).join("line")
+    .attr("aria-label", `Share of posts later deleted one at a time, by month posted, ${roleWords[role]}`);
+  svg.append("g").attr("class", "grid").selectAll("line").data(ticks).join("line")
     .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y).attr("y2", y);
   svg.append("line").attr("class", "axis-line")
     .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0));
-  svg.append("g").selectAll("text").data([0, 0.5, 1, 1.5]).join("text")
+  svg.append("g").selectAll("text").data([0, ...ticks]).join("text")
     .attr("x", m.left - 8).attr("y", y).attr("dy", "0.32em").attr("text-anchor", "end").text(d => `${d}%`);
-  svg.append("g").selectAll("text").data(x.ticks(d3.utcMonth.every(narrow ? 12 : 6))).join("text")
+  svg.append("g").selectAll("text").data(x.ticks(d3.utcMonth.every(width < 480 ? 12 : 6))).join("text")
     .attr("x", x).attr("y", height - m.bottom + 18).attr("text-anchor", "middle").text(monthName);
   svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 6)
     .attr("text-anchor", "middle").text("Month the post was published");
   svg.append("text").attr("x", m.left - 36).attr("y", 12).text("Share of posts later deleted one at a time");
 
-  // from January 2025 only the 2026 roster is collected (sitting members and 2026 candidates)
-  const split = x(new Date("2025-01-01T00:00:00Z"));
-  svg.append("line").attr("class", "marker").style("stroke-dasharray", "3 3").style("opacity", 0.6)
-    .attr("x1", split).attr("x2", split).attr("y1", y(0)).attr("y2", m.top);
-  svg.append("text").attr("class", "chart-note").attr("x", split + 6).attr("y", m.top + 10)
-    .text(narrow ? "2025 on: 2026 roster only" : "From 2025: sitting members and 2026 candidates only");
+  if (role === "all") {
+    // from January 2025 only the 2026 roster is collected (sitting members and 2026 candidates)
+    const split = x(monthDate("2025-01"));
+    svg.append("line").attr("class", "marker").style("stroke-dasharray", "3 3").style("opacity", 0.6)
+      .attr("x1", split).attr("x2", split).attr("y1", y(0)).attr("y2", m.top);
+  }
 
   svg.append("path").attr("d", d3.line().x(d => x(d.date)).y(d => y(d.rate))(data))
     .style("fill", "none").style("stroke", "var(--orange)").style("stroke-width", 2).style("stroke-linejoin", "round");
 
-  // label the election month and the month driven by one account
-  for (const [month, text, anchor] of [["2024-11", "Election month", "end"], ["2026-06", "Mostly one account", "end"]]) {
+  // for all politicians, label the election month and the month driven by one account; otherwise mark the highest month
+  const notes = role === "all" ? [["2024-11", "Election month"], ["2026-06", "Mostly one account"]]
+                               : [[highest.month, ""]];
+  for (const [month, text] of notes) {
     const d = at(month);
     svg.append("circle").attr("cx", x(d.date)).attr("cy", y(d.rate)).attr("r", 4)
       .style("fill", "var(--orange)").style("stroke", "#fff").style("stroke-width", 2);
-    svg.append("text").attr("class", "chart-note").attr("x", x(d.date) - 8).attr("y", y(d.rate) - 8)
-      .attr("text-anchor", anchor).text(text);
+    svg.append("text").attr("x", x(d.date) - 8).attr("y", y(d.rate) - 8).attr("text-anchor", "end").text(text);
   }
 
   // crosshair and tooltip for every month
@@ -351,6 +410,20 @@ function drawMonthly() {
   host.replaceChildren(svg.node());
   fillTable("monthly-table", ["Month", "Posts", "Deleted", "Share (%)", "Accounts", "Most from one"], data.map(d => [monthName(d.date), comma(d.posts), comma(d.deleted),
     d.rate.toFixed(2), comma(d.accounts), comma(d.top_account)]));
+
+  const recent = "Posts from 2026 had less time to be deleted before the October 2026 check.";
+  document.getElementById("monthly-note").textContent = "Corrections and account wipes are left out. " +
+    (role === "all" ? `From January 2025 (dashed line) the data covers sitting members and 2026 candidates only. ${recent}` :
+     role === "cand2024" ? "Posts by these candidates were collected through December 2024." : recent);
+  const nov = months["2024-11"], jun = months["2026-06"];
+  document.getElementById("monthly-reading").textContent = role === "all" ?
+    `Posts written close to an election were deleted more often. In 2024 the share rises from July and is highest ` +
+    `for posts from November, the month of the general election: ${nov.rate.toFixed(1)}%, spread over ` +
+    `${comma(nov.accounts)} accounts. It rises again in the summer of 2026, before the midterm election. The peak ` +
+    `in June 2026 comes mostly from one account (${comma(jun.top_account)} of ${comma(jun.deleted)} deletions).` :
+    `Posts by ${roleWords[role]}. The highest month is ${d3.utcFormat("%B %Y")(highest.date)}: ${highest.rate.toFixed(1)}% of ` +
+    `its posts were later deleted (${comma(highest.deleted)} posts from ${comma(highest.accounts)} accounts, at ` +
+    `most ${comma(highest.top_account)} from one account).`;
 }
 
 // ---------- quiz page ----------
@@ -417,6 +490,7 @@ function setupQuiz() {
   function finish() {
     document.getElementById("quiz-play").hidden = true;
     document.getElementById("quiz-end").hidden = false;
+    document.getElementById("quiz-title").textContent = "Results";
     const n = QUIZ.length;
     const rows = [
       ["You, these 10 pairs", 100 * you / n, `${you} of ${n}`, colors.you],
@@ -426,7 +500,7 @@ function setupQuiz() {
     ];
     const host = document.getElementById("quiz-bars");
     host.replaceChildren(...rows.map(([label, share, count, color]) =>
-      barRow(label, 0.7 * share, `${Math.round(share)}%`, count, color)));
+      barRow(label, share, `${Math.round(share)}%`, count, color)));
   }
 
   for (const side of ["a", "b"]) cards[side].addEventListener("click", () => choose(side));
@@ -440,6 +514,7 @@ function setupQuiz() {
     document.getElementById("score-model").textContent = 0;
     document.getElementById("quiz-end").hidden = true;
     document.getElementById("quiz-play").hidden = false;
+    document.getElementById("quiz-title").textContent = "Click the post that was deleted";
     render();
   });
   render();
@@ -482,7 +557,8 @@ function setupGuess() {
       document.getElementById("guess-result").textContent =
         `You guessed about ${button.dataset.guess}%. The model finds ${facts.top5}%, and random checks find 5%. ` +
         `Move the slider below to try other shares.`;
-      document.getElementById("archive-results").hidden = false;
+      for (const part of document.querySelectorAll(".after-guess")) part.hidden = false;
+      document.getElementById("archive-wait").hidden = true;
       drawGains();   // the chart was drawn while hidden, so draw it again at its real width
       updateArchivist(+document.getElementById("review-share").value);
     });
@@ -495,16 +571,11 @@ function updateArchivist(share) {
   document.getElementById("review-day").textContent =
     `That is about ${comma(Math.round(share / 100 * gains.posts_per_day))} posts a day across the ` +
     `${comma(gains.all_accounts)} accounts studied here (account wipes not counted).`;
-  fillTable("readout", ["Posts chosen by", "Deletions found", `Of ${comma(gains.test_deleted)} deletions`],
-    gainSeries.map(s => [s.name, `${found(s.key, i).toFixed(1)}%`,
-                         comma(Math.round(found(s.key, i) * gains.test_deleted / 100))]));
-  // a short line in each row's color, so the table is also the chart's legend
-  gainSeries.forEach((s, k) => {
-    const key = document.createElement("span");
-    key.className = "linekey";
-    key.style.background = s.color;
-    document.getElementById("readout").rows[k + 1].cells[0].prepend(key, " ");
-  });
+  // the share of deletions each way of choosing posts finds; the stripes are the colors of the lines below
+  document.getElementById("readout").replaceChildren(...gainSeries.map(s => kpiTile(
+    s.name, `${found(s.key, i).toFixed(1)}%`,
+    `${comma(Math.round(found(s.key, i) * gains.test_deleted / 100))} of ${comma(gains.test_deleted)} deletions found`,
+    s.color)));
   gainsChart.mark(i);
 }
 
@@ -581,11 +652,6 @@ let compareView = "pooled";
 let compareChart = null;
 // rows with a gray band: one row the visitor clicked, or all contested issues at once
 let highlighted = new Set(["Voting and elections"]);
-
-// topics and K-means groups on contested political issues
-const CONTESTED = new Set(["Rights, abortion and the courts", "Israel, Gaza and Ukraine", "Trump, Biden and Harris",
-  "Border and immigration", "Media appearances and investigations", "Trump and his administration",
-  "Biden administration and the border"]);
 
 function markHighlighted(host, names) {
   d3.select(host).selectAll("g.row").classed("pinned", d => names.has(d.name));
@@ -703,13 +769,22 @@ function drawTopics() {
 
 // ---------- dot chart: share among deleted posts ÷ share among kept posts, with a 95% interval per row ----------
 
+// width of a row label in pixels, measured in bold because a highlighted row is bold
+const measure = document.createElement("canvas").getContext("2d");
+function textWidth(text) {
+  measure.font = 'bold 13px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  return measure.measureText(text).width;
+}
+
 // rows: [{key, name, ratio, low, high, pooled, detail, words}]; ghosts: hollow circles at the pooled values;
 // onPick: called with a row when the visitor clicks it (no click target without it)
 function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
   const width = Math.max(host.clientWidth, 280);
-  const narrow = width < 560;   // on phones the label sits above its row
+  // the labels sit left of the rows when that leaves enough room for the scale, otherwise above each row
+  const labelWidth = Math.ceil(d3.max(rows, r => textWidth(r.name))) + 24;
+  const narrow = width - labelWidth < 220;
   const rowHeight = narrow ? 42 : rows.length > 12 ? 24 : 32;
-  const m = { top: 8, right: 16, bottom: 64, left: narrow ? 8 : Math.min(250, Math.round(width * 0.38)) };
+  const m = { top: 8, right: 16, bottom: 64, left: narrow ? 8 : labelWidth };
   const height = m.top + rows.length * rowHeight + m.bottom;
   const x = d3.scaleLog([0.4, 2], [m.left, width - m.right]);
   const ticks = [0.5, 0.75, 1, 1.5, 2];
@@ -726,8 +801,8 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
   svg.append("text").attr("x", x(1) - 8).attr("y", height - 26).attr("text-anchor", "end").text("← kept more");
   svg.append("text").attr("x", x(1) + 8).attr("y", height - 26).text("deleted more →");
   svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 4).attr("text-anchor", "middle")
-    .text(narrow ? "Share deleted ÷ share kept (log scale)" :
-                   "Share among deleted posts ÷ share among kept posts (log scale)");
+    .text(width - m.left < 420 ? "Share deleted ÷ share kept (log scale)" :
+                                 "Share among deleted posts ÷ share among kept posts (log scale)");
 
   const rowGroups = svg.append("g").selectAll("g").data(rows.map(r => ({ ...r })), d => d.key).join("g")
     .attr("class", "row").attr("transform", (d, i) => `translate(0,${m.top + i * rowHeight})`);
@@ -773,10 +848,9 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
 // ---------- start: each page runs only the parts it has ----------
 
 const has = id => document.getElementById(id) !== null;
-if (has("kinds-bar")) { drawKinds(); drawWipeGroups(); }
+if (has("kpis")) { setupRole(); drawOverview(); }
 if (has("found-bars")) drawFound();
 if (has("similarity-chart")) drawSimilarity();
-if (has("monthly-chart")) drawMonthly();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
   [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey"); drawTopics(); }
 if (has("quiz-panel")) setupQuiz();
