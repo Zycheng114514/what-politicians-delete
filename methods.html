@@ -156,12 +156,16 @@
           <i>z<sub>i</sub></i> to one of <i>K</i> clusters <i>C<sub>k</sub></i> with centroids
           <i>μ<sub>k</sub></i> by minimizing the within-cluster sum of squared distances:</p>
         <p class="eq">min &nbsp; Σ<sub><i>k</i> = 1…<i>K</i></sub> &nbsp; Σ<sub><i>i</i> ∈ <i>C<sub>k</sub></i></sub> &nbsp; ‖<i>z<sub>i</sub></i> − <i>μ<sub>k</sub></i>‖<sup>2</sup></p>
+        <p>The final model is fit with Lloyd's algorithm, the standard K-means algorithm, with k-means++
+          initialization. Because the vectors have unit length, the clusters are formed by cosine similarity. This
+          variant is often called spherical K-means and is the usual choice for TF-IDF text, where the direction of
+          a vector matters and its length does not. The search over the number of clusters uses the mini-batch
+          version of the same algorithm, a faster approximation.</p>
         <p>The posts do not form well-separated clusters. For <i>K</i> between 4 and 20 the silhouette score remains
           between 0.00 and 0.05, on a scale where 1 indicates well-separated clusters and 0 indicates overlap, and
           the elbow plot shows no clear bend. Ten clusters are retained because that number can still be read and
           labelled. Each cluster was labelled after reading 20 of its posts. Two have no single theme and are
-          labelled as mixed. The silhouette score is computed on a random sample of 20,000 posts, and each fit uses
-          three random starts.</p>
+          labelled as mixed. The silhouette score is computed on a random sample of 20,000 posts.</p>
         <p class="tabletitle">Table 3. Within-cluster sum of squares and silhouette score by number of clusters</p>
         <table class="plain narrow">
           <tr><th>Clusters</th><th class="num">Within-cluster sum of squares</th><th class="num">Silhouette</th></tr>
@@ -201,25 +205,23 @@
         <p>K-means assigns each post to a single cluster, and its clusters overlap. A topic model instead represents
           each post as a mixture of topics, which yields finer categories. The structural topic model extends LDA by
           allowing the topic proportions of a document to depend on document-level covariates (Roberts et al., 2019).
-          It is used here to compare the topics of deleted and kept posts by the same politician in the same month.
-          For post <i>d</i> with covariates <i>x<sub>d</sub></i> and words <i>w<sub>d,n</sub></i>, the model is</p>
-        <p class="eq"><i>θ<sub>d</sub></i> ~ LogisticNormal(Γ′<i>x<sub>d</sub></i>, Σ)</p>
-        <p class="eq"><i>z<sub>d,n</sub></i> ~ Multinomial(<i>θ<sub>d</sub></i>)</p>
-        <p class="eq"><i>w<sub>d,n</sub></i> ~ Multinomial(<i>β<sub>k</sub></i>), &nbsp; <i>k</i> = <i>z<sub>d,n</sub></i></p>
-        <p>where <i>θ<sub>d</sub></i> is the vector of topic proportions of post <i>d</i>, <i>x<sub>d</sub></i>
-          records whether the post was deleted, the author's party and the election cycle, and Γ contains one
-          coefficient per covariate and topic. <i>z<sub>d,n</sub></i> is the topic assignment of the <i>n</i>-th
-          word, and <i>β<sub>k</sub></i> is the distribution over words of topic <i>k</i>. In LDA all documents share
-          one prior over topic proportions. Here the mean of that prior varies with the covariates. The topic-word
-          distributions do not depend on covariates.</p>
-        <p>The model is estimated on the matched sample with the stm package in R, with <span data-fill="stmK"></span> topics and
-          spectral initialization. Words are lowercased and stemmed, and stems that occur in 10 or fewer posts are
-          removed, which leaves 26,811 posts and 4,251 stems. <span data-fill="stmK"></span> topics gave the highest held-out
-          likelihood in a search over 10 to 60 topics on a comparable sample. Each topic was labelled from its most
-          probable and most exclusive words and from example posts. <span data-fill="stmShown"></span> topics are labelled and
-          reported. The remaining <span data-fill="stmHidden"></span> combine unrelated posts or derive from a single campaign.</p>
-        <p>For topic <i>k</i>, the mean proportion among deleted posts is divided by the weighted mean proportion
-          among kept posts, using the weights <i>w<sub>d</sub></i> of the matched sample:</p>
+          It is used here to compare the topics of deleted and kept posts by the same politician in the same month.</p>
+        <p>For post <i>d</i> and topic <i>k</i>, the regression fit inside the model is</p>
+        <p class="eq"><i>μ<sub>d,k</sub></i> = <i>γ<sub>k,0</sub></i> + <i>γ<sub>k,1</sub></i> Deleted<sub><i>d</i></sub> + <i>γ<sub>k,2</sub></i> Republican<sub><i>d</i></sub> + <i>γ<sub>k,3</sub></i> OtherParty<sub><i>d</i></sub> + <i>γ<sub>k,4</sub></i> Cycle2025–26<sub><i>d</i></sub></p>
+        <p class="eq"><i>θ<sub>d</sub></i> ~ LogisticNormal(<i>μ<sub>d</sub></i>, Σ)</p>
+        <p>where <i>θ<sub>d</sub></i> is the vector of topic proportions of post <i>d</i>. Deleted is 1 if the author
+          deleted the post, Republican and OtherParty indicate the author's party with Democrats as the reference
+          group, and Cycle2025–26 is 1 for posts from the 2025–26 election cycle. The coefficient
+          <i>γ<sub>k,1</sub></i> is positive when topic <i>k</i> is more common among deleted posts, holding party
+          and cycle fixed.</p>
+        <p>The model is fit on the matched sample with <span data-fill="stmK"></span> topics, the number with the highest held-out
+          likelihood in a search from 10 to 60. <span data-fill="stmShown"></span> topics could be labelled from their most probable
+          and most exclusive words and from example posts, and these are reported. The other <span data-fill="stmHidden"></span>
+          combine unrelated posts or come from a single campaign.</p>
+        <p>The results are reported as a ratio and not as <i>γ<sub>k,1</sub></i>, so that the topic model and
+          K-means can be read on the same scale. For topic <i>k</i>, the mean proportion among deleted posts is
+          divided by the weighted mean proportion among kept posts, using the weights <i>w<sub>d</sub></i> of the
+          matched sample:</p>
         <p class="eq"><i>R<sub>k</sub></i> = mean<sub><i>d</i> deleted</sub>(<i>θ<sub>dk</sub></i>) ÷ ( Σ<sub><i>d</i> kept</sub> <i>w<sub>d</sub> θ<sub>dk</sub></i> / Σ<sub><i>d</i> kept</sub> <i>w<sub>d</sub></i> )</p>
         <p>A value of 1 indicates that the topic is equally common among deleted and kept posts. The same ratio is
           used for the K-means clusters, so the two methods can be compared directly.</p>
