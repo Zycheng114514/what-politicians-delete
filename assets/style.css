@@ -118,6 +118,9 @@ p { margin: 0 0 10px; }
 .points h3 { font-size: 14px; font-weight: 650; color: var(--text); margin: 0; }
 .points h3::before { content: counter(point) ". "; }
 .points p { margin: 0; max-width: 900px; }
+.points ul { margin: 0; padding-left: 18px; max-width: 900px; }
+.points li { margin-bottom: 5px; }
+.points li:last-child { margin-bottom: 0; }
 
 /* the sentence that says what a figure shows */
 .takeaway { border-left: 3px solid var(--accent); padding-left: 10px; margin: 12px 0 10px; }
