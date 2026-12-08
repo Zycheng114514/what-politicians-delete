@@ -49,18 +49,25 @@ p { margin: 0 0 10px; }
 .about { color: var(--text-2); margin: 0 0 14px; }
 .note { font-size: 13px; color: var(--text-2); }
 
-/* the two charts at the top of the overview: a bar chart of all posts and a pie of the deleted posts */
-.panels.tops { margin-bottom: 16px; align-items: stretch; }
-.chart .bar-number { fill: var(--text); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
-.chart .bar-name { fill: var(--text); font-size: 13px; font-weight: 600; }
+/* top of the overview: one bar for all posts, split by share, with its two numbers under its ends */
+.segbar { display: flex; gap: 2px; height: 30px; margin: 6px 0 9px; border-radius: 5px; overflow: hidden; }
+.segment { min-width: 3px; }
+.bar-ends { display: flex; justify-content: space-between; gap: 16px; }
+.bar-end:last-child { text-align: right; }
+.bar-end:last-child .kpi-label { justify-content: flex-end; }
+.bar-end .kpi-value, .pie-item .kpi-value { font-size: 26px; }
+
+/* under it, the pie of the deleted posts in the middle of its card: one number on its right, two on its left */
 .chart .slice-label { fill: #fff; font-size: 14px; font-weight: 700; }
 .chart .slice-label.outside { fill: var(--text); }
-.pie-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
-#kinds-pie { flex: 0 0 230px; max-width: 100%; }
-.pie-key { flex: 1 1 200px; list-style: none; margin: 0; padding: 0; }
-.pie-key li { padding: 7px 0; border-top: 1px solid #edf0f3; }
-.pie-key li:first-child { border-top: 0; padding-top: 0; }
-.pie-key .kpi-value { font-size: 26px; }
+.pie-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr); gap: 18px 32px;
+  align-items: center; }
+#kinds-pie { grid-column: 2; grid-row: 1 / span 2; }
+.pie-item.right { grid-column: 3; grid-row: 1 / span 2; }
+.pie-item.left { grid-column: 1; text-align: right; }
+.pie-item.left .kpi-label { justify-content: flex-end; }
+.pie-item.upper { grid-row: 1; align-self: end; }
+.pie-item.lower { grid-row: 2; align-self: start; }
 
 /* key numbers on the slider page */
 .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -201,18 +208,19 @@ input[type="radio"], input[type="checkbox"], input[type="range"] { accent-color:
 }
 @media (max-width: 1100px) {
   .panels { grid-template-columns: minmax(0, 1fr); }
-  /* one column: the overview's cards leave their two stacks and follow the figure numbers */
-  .figures > .stack { display: contents; }
-  #wipes { order: 1; }
-  #what { order: 2; }
-  #when { order: 3; }
-  #predict { order: 4; }
-  #pages { order: 5; }
 }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   nav { margin-left: 0; flex-basis: 100%; }
   .points { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .pie-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #kinds-pie { grid-column: 1; grid-row: auto; justify-self: center; width: 230px; max-width: 100%;
+    margin-bottom: 8px; }
+  .pie-item.left, .pie-item.right { grid-column: 1; grid-row: auto; align-self: auto; text-align: left;
+    padding: 7px 0; border-top: 1px solid #edf0f3; }
+  .pie-item.left .kpi-label { justify-content: flex-start; }
 }
 @media (max-width: 600px) {
   .wrap { padding: 0 14px; }
