@@ -21,6 +21,9 @@ const at5 = gains.reviewed.indexOf(5);
 const ratio = name => STM_DATA.topics.find(t => t.name === name).ratio.toFixed(2);
 const contestedRatios = STM_DATA.topics.filter(t => CONTESTED.has(t.name)).map(t => t.ratio);
 const months = Object.fromEntries(SITE_DATA.monthly.map(d => [d.month, d]));
+// reactions to deleted and kept posts; empty objects if the browser still holds an older data file
+const reactions = SITE_DATA.engagement || { measures: [{}], all_posts: {}, min_days: "" };
+const replies = reactions.measures[0];
 
 const facts = {
   posts: comma(SITE_DATA.summary.posts),
@@ -36,6 +39,15 @@ const facts = {
   singleRate: roles.all.single_rate.toFixed(1),
   wipeCand2024: comma(roles.cand2024.wipe_accounts),
   nov2024Rate: months["2024-11"].rate.toFixed(1),
+  replyRatio: replies.ratio?.toFixed(2),
+  replyLow: replies.low?.toFixed(2),
+  replyHigh: replies.high?.toFixed(2),
+  replyRatioAll: reactions.all_posts.ratio?.toFixed(2),
+  reactDays: reactions.min_days,
+  reactDaysDeleted: reactions.median_days_deleted?.toFixed(1),
+  reactDaysKept: reactions.median_days_kept?.toFixed(1),
+  reactPosts: comma(replies.deleted_posts ?? 0),
+  reactAccounts: comma(replies.accounts ?? 0),
   sittingOnline: roles.sitting.online_share.toFixed(1),
   sittingSingle: roles.sitting.single_rate.toFixed(1),
   cand2026Single: roles.cand2026.single_rate.toFixed(1),
@@ -754,6 +766,17 @@ function drawTopics() {
     rows.map(r => [r.name, r.ratio.toFixed(2), `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
 }
 
+// overview: reactions to deleted and kept posts (replies per like, replies, reposts, likes, views), deleted ÷ kept
+function drawReactions() {
+  const rows = reactions.measures.map(d => ({ ...d, key: d.name }));
+  dotChart(document.getElementById("reactions-chart"), rows, {
+    axis: ["Deleted posts ÷ kept posts by the same politician in the same month (log scale)", "Deleted ÷ kept (log scale)"],
+    tip: d => `${d.ratio.toFixed(2)}× the value for kept posts`,
+  });
+  fillTable("reactions-table", ["Measure", "Deleted / kept", "95% interval"],
+    rows.map(r => [r.name, r.ratio.toFixed(2), `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
+}
+
 // ---------- dot chart: share among deleted posts ÷ share among kept posts, with a 95% interval per row ----------
 
 // width of a row label in pixels, measured in bold because a highlighted row is bold
@@ -765,7 +788,7 @@ function textWidth(text) {
 
 // rows: [{key, name, ratio, low, high, pooled, detail, words}]; ghosts: hollow circles at the pooled values;
 // onPick: called with a row when the visitor clicks it (no click target without it)
-function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
+function dotChart(host, rows, { ghosts = false, onPick = null, axis = null, tip = null } = {}) {
   const width = Math.max(host.clientWidth, 280);
   // the labels sit left of the rows when that leaves enough room for the scale, otherwise above each row
   const labelWidth = Math.ceil(d3.max(rows, r => textWidth(r.name))) + 24;
@@ -788,8 +811,8 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
   svg.append("text").attr("x", x(1) - 8).attr("y", height - 26).attr("text-anchor", "end").text("← kept more");
   svg.append("text").attr("x", x(1) + 8).attr("y", height - 26).text("deleted more →");
   svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 4).attr("text-anchor", "middle")
-    .text(width - m.left < 420 ? "Share deleted ÷ share kept (log scale)" :
-                                 "Share among deleted posts ÷ share among kept posts (log scale)");
+    .text(width - m.left < 420 ? (axis ? axis[1] : "Share deleted ÷ share kept (log scale)") :
+          (axis ? axis[0] : "Share among deleted posts ÷ share among kept posts (log scale)"));
 
   const rowGroups = svg.append("g").selectAll("g").data(rows.map(r => ({ ...r })), d => d.key).join("g")
     .attr("class", "row").attr("transform", (d, i) => `translate(0,${m.top + i * rowHeight})`);
@@ -808,7 +831,7 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
   const target = rowGroups.append("rect").attr("x", 0).attr("width", width).attr("height", rowHeight)
     .style("fill", "transparent").attr("tabindex", 0)
     .on("pointermove focus", (event, d) => showTooltip(event, [
-      { text: `${d.ratio.toFixed(2)}× as common among deleted posts`, strong: true },
+      { text: tip ? tip(d) : `${d.ratio.toFixed(2)}× as common among deleted posts`, strong: true },
       { text: `95% interval ${d.low.toFixed(2)} to ${d.high.toFixed(2)}`, muted: true },
       { text: d.name }, { text: d.detail, muted: true }, { text: d.words, muted: true }]))
     .on("pointerleave blur", hideTooltip);
@@ -837,6 +860,7 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
 const has = id => document.getElementById(id) !== null;
 if (has("posts-bar")) { setupRole(); drawOverview(); }
 if (has("found-bars")) drawFound();
+if (has("reactions-chart") && SITE_DATA.engagement) drawReactions();
 if (has("similarity-chart")) drawSimilarity();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
   [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey"); drawTopics(); }
@@ -850,6 +874,7 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     if (has("monthly-chart")) drawMonthly();
     if (has("topics-chart")) drawTopics();
+    if (has("reactions-chart") && SITE_DATA.engagement) drawReactions();
     if (has("similarity-chart")) drawSimilarity();
     if (has("gains-chart")) {
       drawGains();

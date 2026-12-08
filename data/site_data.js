@@ -1177,6 +1177,60 @@ const SITE_DATA = {
    }
   ]
  },
+ "engagement": {
+  "min_days": 3,
+  "median_days_deleted": 1.9,
+  "median_days_kept": 7.7,
+  "all_posts": {
+   "ratio": 1.168,
+   "low": 1.117,
+   "high": 1.223,
+   "deleted_posts": 5721,
+   "accounts": 1121
+  },
+  "measures": [
+   {
+    "name": "Replies per like",
+    "ratio": 1.086,
+    "low": 1.013,
+    "high": 1.156,
+    "deleted_posts": 2245,
+    "accounts": 562
+   },
+   {
+    "name": "Replies",
+    "ratio": 1.029,
+    "low": 0.955,
+    "high": 1.11,
+    "deleted_posts": 2245,
+    "accounts": 562
+   },
+   {
+    "name": "Reposts",
+    "ratio": 0.981,
+    "low": 0.892,
+    "high": 1.074,
+    "deleted_posts": 2245,
+    "accounts": 562
+   },
+   {
+    "name": "Likes",
+    "ratio": 0.947,
+    "low": 0.852,
+    "high": 1.045,
+    "deleted_posts": 2245,
+    "accounts": 562
+   },
+   {
+    "name": "Views",
+    "ratio": 1.045,
+    "low": 0.918,
+    "high": 1.194,
+    "deleted_posts": 2245,
+    "accounts": 562
+   }
+  ]
+ },
  "gains": {
   "test_posts": 270013,
   "test_deleted": 1550,
