@@ -165,8 +165,8 @@ function drawOverview() {
 function drawPosts() {
   const r = roles[role];
   const parts = [
+    { name: "Deleted by the author", count: r.deleted, color: "var(--red)" },   // at the left end of the bar
     { name: "Still online", count: r.posts - r.deleted, color: "var(--gray)" },
-    { name: "Deleted by the author", count: r.deleted, color: "var(--red)" },
   ];
   document.getElementById("posts-caption").textContent =
     `${comma(r.posts)} posts from ${comma(r.accounts)} accounts` + (role === "all" ? "" : ` of ${roleWords[role]}`);
