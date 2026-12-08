@@ -95,17 +95,20 @@
               <li>Compared with kept posts by the same politician in the same month, they drew
                 <span data-fill="replyRatio"></span> times as many replies per like, but no fewer likes or views
                 (Figure 2).</li>
+              <li><span data-fill="toneOffDeleted"></span>% of them have clearly offensive language, against
+                <span data-fill="toneOffKept"></span>% of kept posts by the same politician in the same month. Anger
+                and negative sentiment do not differ (Figure 3).</li>
               <li>They are more often town hall and event notices (<span data-fill="townHalls"></span> times as
                 common), casual remarks (<span data-fill="rCasual"></span>) and endorsements
                 (<span data-fill="rEndorse"></span>). Posts on contested issues, such as abortion, the border, and
                 Israel and Gaza, are as common among them as among kept posts
                 (<span data-fill="contestedMin"></span> to <span data-fill="contestedMax"></span> times)
-                (Figure 3).</li>
+                (Figure 4).</li>
               <li>A model can hardly tell them from kept posts: given one deleted and one kept post by the same
                 politician in the same month, it picks the deleted post <span data-fill="pairText"></span>% of the
-                time, against 50% by chance (Figure 4).</li>
+                time, against 50% by chance (Figure 5).</li>
               <li>Who is posting matters more: <span data-fill="whoNever"></span>% of the accounts never deleted a
-                single post, and candidates and accounts with fewer followers delete more (Figure 5).</li>
+                single post, and candidates and accounts with fewer followers delete more (Figure 6).</li>
             </ul>
           </div>
         </div>
@@ -146,8 +149,29 @@
       </div>
     </section>
 
+    <section class="panel" id="tone" aria-labelledby="tone-title">
+      <h2 class="panel-title" id="tone-title">Figure 3. Tone of deleted vs. kept posts, same politician and month</h2>
+      <div class="panel-body">
+        <p class="note">Posts deleted one at a time, all politicians. Three classifiers of the BERT type, trained on
+          tweets, give each post a probability of offensive language, anger and negative sentiment. The chart
+          compares the share of posts with a probability above 0.5. A value of 1 means the same share among deleted
+          and kept posts.</p>
+        <div class="chart" id="tone-chart"></div>
+        <p class="takeaway"><span data-fill="toneOffDeleted"></span>% of the deleted posts have clearly offensive
+          language, against <span data-fill="toneOffKept"></span>% of kept posts by the same politician in the same
+          month (<span data-fill="toneOffRatio"></span> times, 95% interval
+          <span data-fill="toneOffLow"></span> to <span data-fill="toneOffHigh"></span>). Anger and negative
+          sentiment do not differ. The difference is small, but it points the same way as the replies in Figure
+          2.</p>
+        <details>
+          <summary>Show the numbers</summary>
+          <table id="tone-table"></table>
+        </details>
+      </div>
+    </section>
+
     <section class="panel" id="what" aria-labelledby="what-title">
-      <h2 class="panel-title" id="what-title">Figure 3. Deleted vs. kept posts by topic, same politician and month</h2>
+      <h2 class="panel-title" id="what-title">Figure 4. Deleted vs. kept posts by topic, same politician and month</h2>
       <div class="panel-body">
         <p class="note">Posts deleted one at a time, all politicians. A value of 1 means a topic is as common among
           deleted posts as among kept posts. Gray bands mark contested issues.</p>
@@ -176,7 +200,7 @@
     </section>
 
     <section class="panel" id="predict" aria-labelledby="predict-title">
-      <h2 class="panel-title" id="predict-title">Figure 4. Deleted posts found by checking 5% of posts</h2>
+      <h2 class="panel-title" id="predict-title">Figure 5. Deleted posts found by checking 5% of posts</h2>
       <div class="panel-body">
         <p class="note">A logistic regression ranks posts by their risk of being deleted. It is tested on
           <span data-fill="testAccounts"></span> accounts it never saw, with <span data-fill="testDeleted"></span>
@@ -195,7 +219,7 @@
     </section>
 
     <section class="panel" id="who" aria-labelledby="who-title">
-      <h2 class="panel-title" id="who-title">Figure 5. Who deleted posts one at a time</h2>
+      <h2 class="panel-title" id="who-title">Figure 6. Who deleted posts one at a time</h2>
       <div class="panel-body">
         <p class="note">Share of an account group's posts that were deleted one at a time, all politicians. Accounts
           are split into four equal groups by their number of followers.</p>

@@ -25,6 +25,7 @@ const months = Object.fromEntries(SITE_DATA.monthly.map(d => [d.month, d]));
 const reactions = SITE_DATA.engagement || { measures: [{}], all_posts: {}, min_days: "" };
 const replies = reactions.measures[0];
 const who = SITE_DATA.who || null;   // which accounts delete posts one at a time
+const toneOff = SITE_DATA.tone ? SITE_DATA.tone.measures[0] : null;   // offensive language, deleted vs kept
 
 const facts = {
   posts: comma(SITE_DATA.summary.posts),
@@ -49,6 +50,11 @@ const facts = {
   reactDaysKept: reactions.median_days_kept?.toFixed(1),
   reactPosts: comma(replies.deleted_posts ?? 0),
   reactAccounts: comma(replies.accounts ?? 0),
+  toneOffDeleted: toneOff ? toneOff.deleted_share.toFixed(1) : "",
+  toneOffKept: toneOff ? toneOff.kept_share.toFixed(1) : "",
+  toneOffRatio: toneOff ? toneOff.ratio.toFixed(2) : "",
+  toneOffLow: toneOff ? toneOff.low.toFixed(2) : "",
+  toneOffHigh: toneOff ? toneOff.high.toFixed(2) : "",
   whoNever: who ? Math.round(100 * who.never / who.accounts) : "",
   whoTopN: who ? who.top_n : "",
   whoTopShare: who ? Math.round(who.top_share) : "",
@@ -772,6 +778,16 @@ function drawTopics() {
     rows.map(r => [r.name, r.ratio.toFixed(2), `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
 }
 
+// overview: share of posts that are clearly offensive, angry or negative, deleted ÷ kept
+function drawTone() {
+  const rows = SITE_DATA.tone.measures.map(d => ({
+    ...d, key: d.name, detail: `${d.deleted_share}% of deleted posts, ${d.kept_share}% of kept posts` }));
+  dotChart(document.getElementById("tone-chart"), rows);
+  fillTable("tone-table", ["Measure", "Deleted posts", "Kept posts", "Deleted / kept", "95% interval"],
+    rows.map(r => [r.name, `${r.deleted_share}%`, `${r.kept_share}%`, r.ratio.toFixed(2),
+                   `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
+}
+
 // overview: share of posts deleted one at a time, by the politician's role and by number of followers
 function drawWho() {
   const byRole = ["cand2026", "cand2024", "sitting"].map(g => roles[g])
@@ -887,6 +903,7 @@ if (has("posts-bar")) { setupRole(); drawOverview(); }
 if (has("found-bars")) drawFound();
 if (has("reactions-chart") && SITE_DATA.engagement) drawReactions();
 if (has("who-role-bars") && who) drawWho();
+if (has("tone-chart") && SITE_DATA.tone) drawTone();
 if (has("similarity-chart")) drawSimilarity();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
   [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey"); drawTopics(); }
@@ -901,6 +918,7 @@ window.addEventListener("resize", () => {
     if (has("monthly-chart")) drawMonthly();
     if (has("topics-chart")) drawTopics();
     if (has("reactions-chart") && SITE_DATA.engagement) drawReactions();
+    if (has("tone-chart") && SITE_DATA.tone) drawTone();
     if (has("similarity-chart")) drawSimilarity();
     if (has("gains-chart")) {
       drawGains();

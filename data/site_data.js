@@ -1282,6 +1282,37 @@ const SITE_DATA = {
    "heavy_sitting": 0
   }
  },
+ "tone": {
+  "threshold": 0.5,
+  "deleted_posts": 5382,
+  "accounts": 1091,
+  "measures": [
+   {
+    "name": "Offensive language",
+    "deleted_share": 6.8,
+    "kept_share": 5.5,
+    "ratio": 1.25,
+    "low": 1.061,
+    "high": 1.442
+   },
+   {
+    "name": "Anger",
+    "deleted_share": 8.9,
+    "kept_share": 8.5,
+    "ratio": 1.051,
+    "low": 0.924,
+    "high": 1.204
+   },
+   {
+    "name": "Negative sentiment",
+    "deleted_share": 28.8,
+    "kept_share": 27.6,
+    "ratio": 1.044,
+    "low": 0.919,
+    "high": 1.192
+   }
+  ]
+ },
  "gains": {
   "test_posts": 270013,
   "test_deleted": 1550,

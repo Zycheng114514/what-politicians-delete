@@ -65,11 +65,11 @@
           published in the next 24 hours by cosine similarity,</p>
         <p class="eq">s(<i>a</i>, <i>b</i>) = <i>x<sub>a</sub></i> · <i>x<sub>b</sub></i> / (‖<i>x<sub>a</sub></i>‖ ‖<i>x<sub>b</sub></i>‖),</p>
         <p>which is 1 when two posts use the same words and 0 when they share none. A deleted post whose highest
-          similarity is 0.8 or more is a correction. Figure 6 shows that the exact cut matters little, because deleted
+          similarity is 0.8 or more is a correction. Figure 7 shows that the exact cut matters little, because deleted
           posts fall into two separate groups: most share almost no words with a later post, and the rest are almost
           identical to one. In a random sample of 30 flagged corrections read by hand, all were re-posts with small
           edits.</p>
-        <h3>Figure 6. Deleted posts by similarity to the same account's posts in the next 24 hours</h3>
+        <h3>Figure 7. Deleted posts by similarity to the same account's posts in the next 24 hours</h3>
         <ul class="legend" id="similarity-legend"></ul>
         <p class="note"><span data-fill="simPosts"></span> deleted posts with at least three words. Account wipes
           are left out.</p>
@@ -249,7 +249,27 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">8. Validation</h2>
+      <h2 class="panel-title">8. Tone classifiers</h2>
+      <div class="panel-body">
+        <p>The topic model describes what a post is about, not how it is worded. Three classifiers test whether
+          deleted posts are worded more harshly than kept posts by the same politician in the same month. All three
+          are transformer models of the BERT type that were trained on tweets: one gives the probability of
+          offensive language and one of negative sentiment (Barbieri et al., 2020; Loureiro et al., 2022), and one
+          gives the probability of anger (Hartmann, 2022). They are used as published, without further training.
+          User names and links are replaced with placeholders, as the models expect.</p>
+        <p>The classifiers score the matched sample. A post counts as clearly offensive, angry or negative when its
+          probability is above 0.5, and the share of such posts among deleted posts is divided by the weighted share
+          among kept posts, with intervals from resampling accounts.
+          <span data-fill="toneOffDeleted"></span>% of the deleted posts are clearly offensive, against
+          <span data-fill="toneOffKept"></span>% of the kept posts, a ratio of
+          <span data-fill="toneOffRatio"></span> (<span data-fill="toneOffLow"></span> to
+          <span data-fill="toneOffHigh"></span>). For anger (1.05) and negative sentiment (1.04) the interval
+          includes 1. Three measures were compared and one differs, so the result is suggestive, not firm.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">9. Validation</h2>
       <div class="panel-body">
         <p>The training and test sets are split by account, so every result in Table 2 comes from politicians whose
           posts were not used to fit the model. A harder test removes the author from the comparison. For
@@ -265,7 +285,7 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">9. Limitations</h2>
+      <h2 class="panel-title">10. Limitations</h2>
       <div class="panel-body">
         <p>The data show what was deleted, not why. No result here is evidence of a motive. A post deleted before
           Junkipedia first collected it is not in the data, so very quick deletions are undercounted. The date of
@@ -279,6 +299,16 @@
       <div class="panel-body refs">
         <p>Algorithmic Transparency Institute. (2026). <i>Junkipedia</i> [Data set]. National Conference on
           Citizenship. Retrieved October 14, 2026, from <a href="https://www.junkipedia.org">https://www.junkipedia.org</a></p>
+        <p>Barbieri, F., Camacho-Collados, J., Espinosa Anke, L., &amp; Neves, L. (2020). TweetEval: Unified
+          benchmark and comparative evaluation for tweet classification. <i>Findings of the Association for
+          Computational Linguistics: EMNLP 2020</i>, 1644–1650.
+          <a href="https://doi.org/10.18653/v1/2020.findings-emnlp.148">https://doi.org/10.18653/v1/2020.findings-emnlp.148</a></p>
+        <p>Hartmann, J. (2022). <i>Emotion English DistilRoBERTa-base</i> [Computer software]. Hugging Face.
+          <a href="https://huggingface.co/j-hartmann/emotion-english-distilroberta-base">https://huggingface.co/j-hartmann/emotion-english-distilroberta-base</a></p>
+        <p>Loureiro, D., Barbieri, F., Neves, L., Espinosa Anke, L., &amp; Camacho-Collados, J. (2022). TimeLMs:
+          Diachronic language models from Twitter. <i>Proceedings of the 60th Annual Meeting of the Association for
+          Computational Linguistics: System Demonstrations</i>, 251–260.
+          <a href="https://doi.org/10.18653/v1/2022.acl-demo.25">https://doi.org/10.18653/v1/2022.acl-demo.25</a></p>
         <p>Meeks, L. (2018). Tweeted, deleted: Theoretical, methodological, and ethical considerations for examining
           politicians' deleted tweets. <i>Information, Communication &amp; Society, 21</i>(1), 1–13.
           <a href="https://doi.org/10.1080/1369118X.2016.1257041">https://doi.org/10.1080/1369118X.2016.1257041</a></p>
