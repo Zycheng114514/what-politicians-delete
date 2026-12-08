@@ -1231,6 +1231,57 @@ const SITE_DATA = {
    }
   ]
  },
+ "who": {
+  "accounts": 2567,
+  "never": 1372,
+  "top_n": 100,
+  "top_share": 50.6,
+  "top_sitting": 28,
+  "by_followers": [
+   {
+    "name": "Fewest followers",
+    "accounts": 642,
+    "posts": 50032,
+    "deleted": 562,
+    "rate": 1.12,
+    "median_followers": 111
+   },
+   {
+    "name": "Second quarter",
+    "accounts": 642,
+    "posts": 120712,
+    "deleted": 1518,
+    "rate": 1.26,
+    "median_followers": 1498
+   },
+   {
+    "name": "Third quarter",
+    "accounts": 641,
+    "posts": 285414,
+    "deleted": 1787,
+    "rate": 0.63,
+    "median_followers": 9199
+   },
+   {
+    "name": "Most followers",
+    "accounts": 642,
+    "posts": 587337,
+    "deleted": 2542,
+    "rate": 0.43,
+    "median_followers": 70923
+   }
+  ],
+  "large": {
+   "followers": 100000,
+   "min_posts": 100,
+   "accounts": 253,
+   "rate": 0.39,
+   "never": 87,
+   "high_rate": 10,
+   "heavy": 4,
+   "heavy_sitting": 0
+  }
+ },
  "gains": {
   "test_posts": 270013,
   "test_deleted": 1550,

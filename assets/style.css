@@ -155,6 +155,7 @@ p { margin: 0 0 10px; }
 .bar-value { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .bar-count { font-size: 13px; color: var(--text-2); }
 .bars { margin-bottom: 8px; }
+.panel-body > h3 + .bars { margin-top: 0; }
 
 details { margin: 8px 0; font-size: 13px; overflow-x: auto; }
 summary { cursor: pointer; color: var(--text-2); }

@@ -24,6 +24,7 @@ const months = Object.fromEntries(SITE_DATA.monthly.map(d => [d.month, d]));
 // reactions to deleted and kept posts; empty objects if the browser still holds an older data file
 const reactions = SITE_DATA.engagement || { measures: [{}], all_posts: {}, min_days: "" };
 const replies = reactions.measures[0];
+const who = SITE_DATA.who || null;   // which accounts delete posts one at a time
 
 const facts = {
   posts: comma(SITE_DATA.summary.posts),
@@ -48,6 +49,11 @@ const facts = {
   reactDaysKept: reactions.median_days_kept?.toFixed(1),
   reactPosts: comma(replies.deleted_posts ?? 0),
   reactAccounts: comma(replies.accounts ?? 0),
+  whoNever: who ? Math.round(100 * who.never / who.accounts) : "",
+  whoTopN: who ? who.top_n : "",
+  whoTopShare: who ? Math.round(who.top_share) : "",
+  whoHeavy: who ? who.large.heavy : "",
+  whoLarge: who ? comma(who.large.accounts) : "",
   sittingOnline: roles.sitting.online_share.toFixed(1),
   sittingSingle: roles.sitting.single_rate.toFixed(1),
   cand2026Single: roles.cand2026.single_rate.toFixed(1),
@@ -766,6 +772,25 @@ function drawTopics() {
     rows.map(r => [r.name, r.ratio.toFixed(2), `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`]));
 }
 
+// overview: share of posts deleted one at a time, by the politician's role and by number of followers
+function drawWho() {
+  const byRole = ["cand2026", "cand2024", "sitting"].map(g => roles[g])
+    .map(r => ({ name: r.name, rate: r.single_rate, deleted: r.single, accounts: r.accounts }));
+  const byFollowers = who.by_followers.map(d => ({
+    name: `${d.name} (median ${comma(d.median_followers)})`, rate: d.rate, deleted: d.deleted, accounts: d.accounts }));
+  const largest = d3.max([...byRole, ...byFollowers], d => d.rate);   // one scale for both lists
+  const rows = list => list.map(d => {
+    const row = barRow(d.name, 100 * d.rate / largest, `${d.rate.toFixed(2)}%`, `${comma(d.deleted)} posts`);
+    row.tabIndex = 0;
+    row.setAttribute("aria-label", `${d.name}: ${d.rate}% of posts deleted one at a time`);
+    hoverTip(row, [{ text: `${d.rate.toFixed(2)}% of posts deleted one at a time`, strong: true },
+                   { text: `${comma(d.deleted)} posts, ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
+    return row;
+  });
+  document.getElementById("who-role-bars").replaceChildren(...rows(byRole));
+  document.getElementById("who-follower-bars").replaceChildren(...rows(byFollowers));
+}
+
 // overview: reactions to deleted and kept posts (replies per like, replies, reposts, likes, views), deleted ÷ kept
 function drawReactions() {
   const rows = reactions.measures.map(d => ({ ...d, key: d.name }));
@@ -861,6 +886,7 @@ const has = id => document.getElementById(id) !== null;
 if (has("posts-bar")) { setupRole(); drawOverview(); }
 if (has("found-bars")) drawFound();
 if (has("reactions-chart") && SITE_DATA.engagement) drawReactions();
+if (has("who-role-bars") && who) drawWho();
 if (has("similarity-chart")) drawSimilarity();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
   [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey"); drawTopics(); }

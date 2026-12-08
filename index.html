@@ -87,18 +87,20 @@
             <h3>The <span data-fill="selectivePosts"></span> posts deleted one at a time are routine posts, not
               positions</h3>
             <p>These posts are <span data-fill="singleShare"></span>% of the deleted posts and
-              <span data-fill="singleRate"></span>% of all posts. Compared with kept posts by the same politician in
-              the same month, they are more often town hall and event notices
-              (<span data-fill="townHalls"></span> times as common), casual remarks
-              (<span data-fill="rCasual"></span>) and endorsements (<span data-fill="rEndorse"></span>). Posts on
-              contested issues, such as abortion, the border, and Israel and Gaza, are as common among them as among
-              kept posts (<span data-fill="contestedMin"></span> to <span data-fill="contestedMax"></span> times)
-              (Figure 2). They cluster around elections: <span data-fill="nov2024Rate"></span>% of the posts from
-              November 2024 were later deleted, against <span data-fill="singleRate"></span>% over the whole period
-              (Figure 1). They drew <span data-fill="replyRatio"></span> times as many replies per like as kept
-              posts, but no fewer likes or views (Figure 3). A model can hardly tell them from kept posts: given one deleted and one kept post by the
-              same politician in the same month, it picks the deleted post <span data-fill="pairText"></span>% of the
-              time, against 50% by chance (Figure 4).</p>
+              <span data-fill="singleRate"></span>% of all posts. They cluster around elections:
+              <span data-fill="nov2024Rate"></span>% of the posts from November 2024 were later deleted, against
+              <span data-fill="singleRate"></span>% over the whole period (Figure 1). Compared with kept posts by
+              the same politician in the same month, they drew <span data-fill="replyRatio"></span> times as many
+              replies per like, but no fewer likes or views (Figure 2). They are more often town hall and event
+              notices (<span data-fill="townHalls"></span> times as common), casual remarks
+              (<span data-fill="rCasual"></span>) and endorsements (<span data-fill="rEndorse"></span>), while posts
+              on contested issues, such as abortion, the border, and Israel and Gaza, are as common among them as
+              among kept posts (<span data-fill="contestedMin"></span> to <span data-fill="contestedMax"></span>
+              times) (Figure 3). A model can hardly tell them from kept posts: given one deleted and one kept post
+              by the same politician in the same month, it picks the deleted post
+              <span data-fill="pairText"></span>% of the time, against 50% by chance (Figure 4). Who is posting
+              matters more: <span data-fill="whoNever"></span>% of the accounts never deleted a single post, and
+              candidates and accounts with fewer followers delete more (Figure 5).</p>
           </div>
         </div>
       </div>
@@ -117,8 +119,29 @@
       </div>
     </section>
 
+    <section class="panel" id="reactions" aria-labelledby="reactions-title">
+      <h2 class="panel-title" id="reactions-title">Figure 2. Reactions to deleted vs. kept posts, same politician and month</h2>
+      <div class="panel-body">
+        <p class="note">Posts deleted one at a time, all politicians. A value of 1 means deleted posts got the same
+          reaction as kept posts. Counts stop updating when a post is deleted, so only posts counted at least
+          <span data-fill="reactDays"></span> days after posting are compared:
+          <span data-fill="reactPosts"></span> deleted posts from <span data-fill="reactAccounts"></span>
+          accounts.</p>
+        <div class="chart" id="reactions-chart"></div>
+        <p class="takeaway">Deleted posts drew <span data-fill="replyRatio"></span> times as many replies per like as
+          kept posts by the same politician in the same month (95% interval <span data-fill="replyLow"></span> to
+          <span data-fill="replyHigh"></span>). Likes, reposts, replies and views do not differ. So deleted posts
+          were not less popular, but they drew relatively more replies. The data does not show whether those replies
+          were critical.</p>
+        <details>
+          <summary>Show the numbers</summary>
+          <table id="reactions-table"></table>
+        </details>
+      </div>
+    </section>
+
     <section class="panel" id="what" aria-labelledby="what-title">
-      <h2 class="panel-title" id="what-title">Figure 2. Deleted vs. kept posts by topic, same politician and month</h2>
+      <h2 class="panel-title" id="what-title">Figure 3. Deleted vs. kept posts by topic, same politician and month</h2>
       <div class="panel-body">
         <p class="note">Posts deleted one at a time, all politicians. A value of 1 means a topic is as common among
           deleted posts as among kept posts. Gray bands mark contested issues.</p>
@@ -146,27 +169,6 @@
       </div>
     </section>
 
-    <section class="panel" id="reactions" aria-labelledby="reactions-title">
-      <h2 class="panel-title" id="reactions-title">Figure 3. Reactions to deleted vs. kept posts, same politician and month</h2>
-      <div class="panel-body">
-        <p class="note">Posts deleted one at a time, all politicians. A value of 1 means deleted posts got the same
-          reaction as kept posts. Counts stop updating when a post is deleted, so only posts counted at least
-          <span data-fill="reactDays"></span> days after posting are compared:
-          <span data-fill="reactPosts"></span> deleted posts from <span data-fill="reactAccounts"></span>
-          accounts.</p>
-        <div class="chart" id="reactions-chart"></div>
-        <p class="takeaway">Deleted posts drew <span data-fill="replyRatio"></span> times as many replies per like as
-          kept posts by the same politician in the same month (95% interval <span data-fill="replyLow"></span> to
-          <span data-fill="replyHigh"></span>). Likes, reposts, replies and views do not differ. So deleted posts
-          were not less popular, but they drew relatively more replies. The data does not show whether those replies
-          were critical.</p>
-        <details>
-          <summary>Show the numbers</summary>
-          <table id="reactions-table"></table>
-        </details>
-      </div>
-    </section>
-
     <section class="panel" id="predict" aria-labelledby="predict-title">
       <h2 class="panel-title" id="predict-title">Figure 4. Deleted posts found by checking 5% of posts</h2>
       <div class="panel-body">
@@ -183,6 +185,24 @@
           higher score <span data-fill="pairText"></span>% of the time, against 50% for a coin flip.
           The <a href="predict.html">Slider and quiz</a> page shows other shares of posts checked and turns the same
           task into a quiz.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="who" aria-labelledby="who-title">
+      <h2 class="panel-title" id="who-title">Figure 5. Who deleted posts one at a time</h2>
+      <div class="panel-body">
+        <p class="note">Share of an account group's posts that were deleted one at a time, all politicians. Accounts
+          are split into four equal groups by their number of followers.</p>
+        <h3>By the politician's role</h3>
+        <div class="bars" id="who-role-bars"></div>
+        <h3>By number of followers</h3>
+        <div class="bars" id="who-follower-bars"></div>
+        <p class="takeaway"><span data-fill="whoNever"></span>% of the accounts never deleted a single post, and the
+          <span data-fill="whoTopN"></span> accounts with the most deletions made
+          <span data-fill="whoTopShare"></span>% of them. Candidates and accounts with fewer followers delete a larger
+          share of their posts. There are exceptions: <span data-fill="whoHeavy"></span> of the
+          <span data-fill="whoLarge"></span> accounts with more than 100,000 followers deleted over 10% of their
+          posts. None of them belongs to a sitting member.</p>
       </div>
     </section>
   </div>
