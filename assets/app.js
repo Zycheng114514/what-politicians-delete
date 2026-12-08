@@ -11,6 +11,7 @@ const colors = { model: "var(--blue)", meta: "var(--orange)", random: "var(--gra
 
 const kinds = Object.fromEntries(SITE_DATA.kinds.map(k => [k.kind, k]));
 const groups = Object.fromEntries(SITE_DATA.wipe_groups.map(g => [g.group, g]));
+const roles = Object.fromEntries(SITE_DATA.roles.map(r => [r.group, r]));
 const gains = SITE_DATA.gains;
 const at5 = gains.reviewed.indexOf(5);
 const topic = name => STM_DATA.topics.find(t => t.name === name);
@@ -21,7 +22,9 @@ const facts = {
   posts: comma(SITE_DATA.summary.posts),
   accounts: comma(SITE_DATA.summary.accounts),
   deleted: comma(SITE_DATA.summary.deleted),
+  onlinePct: (100 - 100 * SITE_DATA.summary.deleted / SITE_DATA.summary.posts).toFixed(1),
   wipeAccounts: comma(kinds["Account wipe"].accounts),
+  wipe90: comma(SITE_DATA.account_shares.over_90),
   wipeShare: Math.round(kinds["Account wipe"].share_of_deleted),
   correctionShare: Math.round(kinds["Correction"].share_of_deleted),
   selectivePosts: comma(kinds["Selective deletion"].deleted_posts),
@@ -29,6 +32,10 @@ const facts = {
   cand2024Wiped: comma(groups.cand2024.wiped),
   cand2024Accounts: comma(groups.cand2024.accounts),
   sittingAccounts: comma(groups.sitting.accounts),
+  sittingOnline: roles.sitting.online_share.toFixed(1),
+  sittingSingle: roles.sitting.single_rate.toFixed(1),
+  cand2026Single: roles.cand2026.single_rate.toFixed(1),
+  simPosts: comma(SITE_DATA.similarity.posts),
   top5: Math.round(gains.score_text[at5]),
   top5Times: Math.round(gains.score_text[at5] / 5),
   top5Meta: Math.round(gains.score_meta[at5]),
@@ -54,6 +61,8 @@ const facts = {
   junDeleted: comma(months["2026-06"].deleted),
   junTop: comma(months["2026-06"].top_account),
   stmK: STM_DATA.k,
+  stmShown: STM_DATA.topics.length,
+  stmHidden: STM_DATA.k - STM_DATA.topics.length,
   matchedDeleted: comma(SITE_DATA.matched.deleted),
   matchedKept: comma(SITE_DATA.matched.kept),
   matchedAccounts: comma(SITE_DATA.matched.accounts),
@@ -135,29 +144,41 @@ function fillTable(id, header, rows) {
 
 const interval = d => `${d.ratio.toFixed(2)} (${d.low.toFixed(2)} to ${d.high.toFixed(2)})`;
 
-// ---------- overview page: kinds of deletion and account wipes by role ----------
+// ---------- overview page: all posts, kinds of deletion and account wipes by role ----------
+
+// a bar split into parts: [{name, count, label, color, detail}]; the legend repeats each part's share
+function segmentBar(barId, legendId, parts) {
+  const bar = document.getElementById(barId);
+  for (const p of parts) {
+    const part = document.createElement("div");
+    part.className = "segment";
+    part.style.background = p.color;
+    part.style.flex = `${p.count} 1 0`;
+    part.tabIndex = 0;
+    const what = [p.name, p.detail].filter(Boolean).join(", ");
+    part.setAttribute("aria-label", `${what}: ${comma(p.count)} posts, ${p.label}`);
+    const label = document.createElement("span");
+    label.textContent = p.label;
+    part.append(label);
+    hoverTip(part, [{ text: `${comma(p.count)} posts (${p.label})`, strong: true }, { text: what, muted: true }]);
+    bar.append(part);
+  }
+  legend(legendId, parts.map(p => [p.color, `${p.name} (${p.label})`]), "swatch");
+}
 
 function drawKinds() {
+  const total = SITE_DATA.summary.posts, deleted = SITE_DATA.summary.deleted;
+  segmentBar("status-bar", "status-legend", [
+    { name: "Still online", count: total - deleted, label: `${facts.onlinePct}%`, color: "var(--gray)" },
+    { name: "Deleted by the author", count: deleted, label: `${(100 * deleted / total).toFixed(1)}%`,
+      color: "var(--red)" },
+  ]);
   const names = { "Account wipe": "Account wipes", "Selective deletion": "Deleted one at a time",
                   "Correction": "Corrections" };
   const fills = ["var(--blue)", "var(--orange)", "var(--green)"];
-  const bar = document.getElementById("kinds-bar");
-  SITE_DATA.kinds.forEach((k, i) => {
-    const part = document.createElement("div");
-    part.className = "segment";
-    part.style.background = fills[i];
-    part.style.flex = `${k.deleted_posts} 1 0`;
-    part.tabIndex = 0;
-    part.setAttribute("aria-label",
-      `${names[k.kind]}: ${comma(k.deleted_posts)} posts, ${k.share_of_deleted}% of deleted posts, ${comma(k.accounts)} accounts`);
-    const label = document.createElement("span");
-    label.textContent = `${Math.round(k.share_of_deleted)}%`;
-    part.append(label);
-    hoverTip(part, [{ text: `${comma(k.deleted_posts)} posts (${k.share_of_deleted}%)`, strong: true },
-                    { text: `${names[k.kind]}, ${comma(k.accounts)} accounts`, muted: true }]);
-    bar.append(part);
-  });
-  legend("kinds-legend", SITE_DATA.kinds.map((k, i) => [fills[i], names[k.kind]]), "swatch");
+  segmentBar("kinds-bar", "kinds-legend", SITE_DATA.kinds.map((k, i) => ({
+    name: names[k.kind], count: k.deleted_posts, label: `${Math.round(k.share_of_deleted)}%`, color: fills[i],
+    detail: `${comma(k.accounts)} accounts` })));
   fitKindLabels();
 }
 
@@ -198,6 +219,69 @@ function drawWipeGroups() {
                    { text: `${comma(d.wiped)} of ${comma(d.accounts)} accounts`, muted: true }, { text: d.name }]);
     host.append(row);
   }
+}
+
+// ---------- overview: deletions found by checking 5% of posts (the slider page at its starting value) ----------
+
+function drawFound() {
+  const rows = gainSeries.slice().reverse().map(s => ({ ...s, share: found(s.key, at5) }));
+  const largest = d3.max(rows, r => r.share);
+  document.getElementById("found-bars").replaceChildren(...rows.map(r =>
+    barRow(r.name, 70 * r.share / largest, `${Math.round(r.share)}%`,
+           `${comma(Math.round(r.share * gains.test_deleted / 100))} of ${comma(gains.test_deleted)}`, r.color)));
+}
+
+// ---------- overview, methods: deleted posts by similarity to the same account's later posts ----------
+
+function drawSimilarity() {
+  const host = document.getElementById("similarity-chart");
+  const sim = SITE_DATA.similarity;
+  const bins = sim.counts.map((count, i) => ({ count, from: i * sim.bin_width, to: (i + 1) * sim.bin_width }));
+  const isCorrection = d => d.from > sim.threshold - 0.001;
+  const range = d => `${d.from.toFixed(1)} to ${d.to.toFixed(1)}`;
+  const width = Math.max(host.clientWidth, 280);
+  const narrow = width < 560;
+  const height = Math.round(Math.max(220, Math.min(280, width * 0.4)));
+  const m = { top: 30, right: 16, bottom: 44, left: 52 };
+  const x = d3.scaleLinear([0, 1], [m.left, width - m.right]);
+  const y = d3.scaleLinear([0, d3.max(sim.counts)], [height - m.bottom, m.top]).nice();
+
+  const svg = d3.create("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
+    .attr("aria-label", "Deleted posts by similarity to the same account's posts in the next 24 hours");
+  svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(5).filter(t => t > 0)).join("line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y).attr("y2", y);
+  svg.append("g").selectAll("text").data(y.ticks(5)).join("text")
+    .attr("x", m.left - 8).attr("y", y).attr("dy", "0.32em").attr("text-anchor", "end").text(comma);
+  svg.append("g").selectAll("text").data(d3.range(0, 1.01, 0.2)).join("text")
+    .attr("x", x).attr("y", height - m.bottom + 18).attr("text-anchor", "middle").text(d => d.toFixed(1));
+  svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 6).attr("text-anchor", "middle")
+    .text(narrow ? "Similarity to the most similar later post" :
+                   "Cosine similarity to the most similar later post (1 = same words)");
+  svg.append("text").attr("x", m.left - 44).attr("y", 12).text("Deleted posts");
+
+  svg.append("g").selectAll("rect").data(bins).join("rect")
+    .attr("x", d => x(d.from) + 1).attr("width", d => x(d.to) - x(d.from) - 2)
+    .attr("y", d => y(d.count)).attr("height", d => y(0) - y(d.count))
+    .style("fill", d => (isCorrection(d) ? "var(--green)" : "var(--gray)")).attr("tabindex", 0)
+    .attr("aria-label", d => `Similarity ${range(d)}: ${comma(d.count)} deleted posts`)
+    .on("pointermove focus", (event, d) => showTooltip(event, [
+      { text: `${comma(d.count)} deleted posts`, strong: true }, { text: `Similarity ${range(d)}`, muted: true },
+      { text: isCorrection(d) ? "Counted as corrections" : "Not counted as corrections", muted: true }]))
+    .on("pointerleave blur", hideTooltip);
+  // the two largest bars carry their counts, set toward the middle of the chart; the table has the rest
+  svg.append("text").attr("x", x(bins[0].from) + 2).attr("y", y(bins[0].count) - 6).text(comma(bins[0].count));
+  svg.append("text").attr("x", x(1) - 2).attr("y", y(bins[9].count) - 6).attr("text-anchor", "end")
+    .text(comma(bins[9].count));
+  svg.append("line").attr("class", "axis-line")
+    .attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0));
+  svg.append("line").attr("class", "marker").style("stroke-dasharray", "3 3")
+    .attr("x1", x(sim.threshold)).attr("x2", x(sim.threshold)).attr("y1", y(0)).attr("y2", m.top);
+
+  host.replaceChildren(svg.node());
+  const corrections = d3.sum(bins.filter(isCorrection), d => d.count);
+  legend("similarity-legend", [["var(--green)", `Corrections: similarity of ${sim.threshold} or more (${comma(corrections)} posts)`],
+    ["var(--gray)", "Other deleted posts"]], "swatch");
+  fillTable("similarity-table", ["Similarity", "Deleted posts"], bins.map(d => [range(d), comma(d.count)]));
 }
 
 // ---------- overview: share of posts deleted one at a time, by month posted ----------
@@ -690,6 +774,8 @@ function dotChart(host, rows, { ghosts = false, onPick = null } = {}) {
 
 const has = id => document.getElementById(id) !== null;
 if (has("kinds-bar")) { drawKinds(); drawWipeGroups(); }
+if (has("found-bars")) drawFound();
+if (has("similarity-chart")) drawSimilarity();
 if (has("monthly-chart")) drawMonthly();
 if (has("topics-chart")) { legend("topics-legend", [[colors.more, "More common among deleted posts"],
   [colors.less, "Less common among deleted posts"], [colors.same, "No clear difference"]], "dotkey"); drawTopics(); }
@@ -704,6 +790,7 @@ window.addEventListener("resize", () => {
     if (has("kinds-bar")) fitKindLabels();
     if (has("monthly-chart")) drawMonthly();
     if (has("topics-chart")) drawTopics();
+    if (has("similarity-chart")) drawSimilarity();
     if (has("gains-chart")) {
       drawGains();
       updateArchivist(+document.getElementById("review-share").value);

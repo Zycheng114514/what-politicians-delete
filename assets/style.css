@@ -64,6 +64,7 @@ p { margin: 0 0 12px; }
 
 /* figure 1: one bar split by kind of deletion */
 .segbar { display: flex; gap: 2px; height: 28px; margin: 8px 0; }
+.bar-caption { margin: 12px 0 0; }   /* names the bar below it */
 .segment { min-width: 2px; display: flex; align-items: center; padding: 0 8px; color: #fff; font-size: 13px;
   font-weight: bold; white-space: nowrap; cursor: default; }
 

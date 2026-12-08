@@ -50,6 +50,55 @@ const SITE_DATA = {
    "name": "Sitting members of Congress"
   }
  ],
+ "roles": [
+  {
+   "group": "cand2024",
+   "accounts": 1656,
+   "posts": 464819,
+   "deleted": 28789,
+   "online_share": 93.8,
+   "single_rate": 0.67
+  },
+  {
+   "group": "cand2026",
+   "accounts": 490,
+   "posts": 132885,
+   "deleted": 2681,
+   "online_share": 98.0,
+   "single_rate": 1.24
+  },
+  {
+   "group": "sitting",
+   "accounts": 539,
+   "posts": 473806,
+   "deleted": 2523,
+   "online_share": 99.5,
+   "single_rate": 0.38
+  }
+ ],
+ "account_shares": {
+  "accounts": 2269,
+  "none": 913,
+  "over_half": 118,
+  "over_90": 104
+ },
+ "similarity": {
+  "bin_width": 0.1,
+  "counts": [
+   4558,
+   669,
+   336,
+   168,
+   97,
+   56,
+   55,
+   95,
+   171,
+   1234
+  ],
+  "threshold": 0.8,
+  "posts": 7439
+ },
  "monthly": [
   {
    "month": "2023-09",
